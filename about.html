@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About UFE | UFE Pathfinder</title>
+<meta name="description" content="A Franco-Egyptian university where French degrees are earned right here in Egypt.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a18;--card:rgba(255,255,255,.05);--cb:rgba(255,255,255,.09);--txt:rgba(255,255,255,.72);--mut:rgba(255,255,255,.45);--acc:#3358c7;--accg:rgba(51,88,199,.35);--red:#e30613}
+:root[data-f="0"]{--acc:#ffd700;--accg:rgba(255,215,0,.28)}
+:root[data-f="1"]{--acc:#5b82ff;--accg:rgba(51,88,199,.4)}
+:root[data-f="2"]{--acc:#a855f7;--accg:rgba(168,85,247,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:#fff;line-height:1.65;min-height:100vh;
+ background-image:radial-gradient(900px 500px at 85% -5%,var(--accg),transparent 60%),radial-gradient(700px 400px at -5% 30%,rgba(255,45,85,.08),transparent 60%);background-repeat:no-repeat}
+body.rtl{direction:rtl}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.bar{position:sticky;top:0;z-index:50;background:rgba(5,10,24,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--cb);padding-top:env(safe-area-inset-top,0)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--cb);transition:.2s}
+.back:hover{border-color:var(--acc);box-shadow:0 0 18px var(--accg)}
+body.rtl .back .ar{transform:scaleX(-1)}
+.langs{display:flex;gap:4px;background:var(--card);border:1px solid var(--cb);border-radius:999px;padding:4px}
+.langs button{border:0;background:transparent;color:var(--mut);font:600 12px 'Inter',sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer}
+.langs button.on{background:var(--acc);color:#050a18}
+.hero{padding:64px 0 36px;text-align:center}
+.fac{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+body.rtl .fac{letter-spacing:0}
+.hero-row{display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center}
+.hic{flex:none;width:92px;height:92px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:var(--card);border:1px solid var(--cb);box-shadow:0 0 40px var(--accg)}
+h1{font-family:'Orbitron','Inter',sans-serif;font-weight:700;font-size:clamp(26px,4.6vw,48px);line-height:1.15;letter-spacing:.01em}
+body.rtl h1,body.rtl h2{font-family:'Inter',sans-serif}
+.tag{margin:12px auto 0;max-width:62ch;font-size:clamp(16px,2vw,20px);color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;justify-content:center}
+.chip{background:var(--card);border:1px solid var(--cb);border-radius:999px;padding:8px 16px;font-size:13.5px;color:var(--txt)}
+.chip b{color:#fff}
+section{padding:34px 0}
+h2{font-family:'Orbitron','Inter',sans-serif;font-size:clamp(18px,2.4vw,24px);font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:5px;height:24px;border-radius:3px;background:var(--acc);box-shadow:0 0 14px var(--accg)}
+.panel{background:var(--card);border:1px solid var(--cb);border-radius:22px;padding:28px}
+.panel p{color:var(--txt);font-size:16.5px;max-width:78ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.fact{background:var(--card);border:1px solid var(--cb);border-radius:18px;padding:18px 20px}
+.fact small{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+body.rtl .fact small{letter-spacing:0}
+.fact div{font-weight:600;font-size:16px}
+.why{list-style:none;display:grid;gap:12px}
+.why li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:16px 20px;color:var(--txt)}
+.why li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--acc);color:#050a18;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tags span{padding:10px 18px;border-radius:14px;background:linear-gradient(135deg,var(--accg),rgba(255,255,255,.04));border:1px solid var(--cb);font-weight:500;font-size:14.5px}
+.after{margin-top:18px;color:var(--txt);background:var(--card);border:1px dashed var(--cb);border-radius:16px;padding:16px 20px}
+.after b{color:var(--acc)}
+details{background:var(--card);border:1px solid var(--cb);border-radius:16px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:var(--acc);transition:.2s}
+details[open] summary::after{content:"–"}
+details[open]{border-color:var(--acc)}
+details ul{list-style:none;padding:2px 20px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 22px}
+details li{color:var(--txt);font-size:14.5px;padding-inline-start:16px;position:relative}
+details li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.note{color:var(--mut);font-size:13px;margin-bottom:14px}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--accg),rgba(227,6,19,.15));border:1px solid var(--cb);border-radius:24px;padding:30px}
+.cta h3{font-size:22px;margin-bottom:4px}.cta p{color:var(--txt)}
+.cta .ct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:13px 26px;border-radius:999px;box-shadow:0 14px 30px rgba(227,6,19,.3);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--cb);box-shadow:none}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.others a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:500;transition:.2s}
+.others a:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 10px 26px var(--accg)}
+.others a span{font-size:24px}
+footer{margin-top:40px;border-top:1px solid var(--cb);background:#040a1c;color:var(--mut);font-size:13.5px;padding:26px 0 calc(26px + env(safe-area-inset-bottom,0))}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pn a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:14px 18px;transition:.2s}
+.pn a:hover{border-color:var(--acc);box-shadow:0 10px 26px var(--accg)}
+.pn small{color:var(--mut);font-size:12px}.pn .nx{text-align:end}
+.fab{display:none}
+@media(max-width:720px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0))}
+ .bar{position:sticky;top:10px;margin:10px 12px 0;border:1px solid var(--cb);border-radius:999px;background:rgba(10,18,40,.78);box-shadow:0 12px 36px rgba(0,0,0,.45)}
+ .bar .wrap{width:calc(100% - 20px);height:56px}
+ .back{padding:8px 12px;font-size:13px}
+ .hero{padding-top:36px}
+ .panel{padding:20px}.cta{padding:22px;justify-content:center;text-align:center}.cta .ct{justify-content:center}
+ .pn{grid-template-columns:1fr}
+ .fab{display:flex;position:fixed;z-index:60;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0));gap:8px;padding:8px;border-radius:999px;background:rgba(10,18,40,.88);backdrop-filter:blur(14px);border:1px solid var(--cb);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+ .fab a{flex:1;text-align:center;font-weight:600;font-size:13.5px;padding:12px 8px;border-radius:999px;background:var(--card);border:1px solid var(--cb)}
+ .fab a.p{background:var(--red);border-color:var(--red)}
+ .fab a.b{background:var(--acc);color:#050a18;border-color:var(--acc)}
+}
+
+.uf2{position:relative;margin-top:56px;background:linear-gradient(180deg,#050a18 0,#040a1c 40%);color:rgba(255,255,255,.72);font-family:'Inter',system-ui,sans-serif;font-size:14px}
+.uf2::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#3358c7 0 33.3%,#fff 33.3% 66.6%,#e30613 66.6%)}
+.uf2-glow{position:absolute;inset:4px 0 auto 0;height:180px;background:radial-gradient(600px 160px at 15% 0,rgba(51,88,199,.28),transparent 70%),radial-gradient(500px 140px at 90% 0,rgba(227,6,19,.16),transparent 70%);pointer-events:none}
+.uf2-w{position:relative;width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.uf2-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px;padding:52px 0 34px}
+.uf2-brand a.lg{display:inline-flex;align-items:center;gap:12px;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.uf2-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.uf2-brand p{margin-top:14px;line-height:1.7;max-width:34ch;color:rgba(255,255,255,.6)}
+.uf2-ig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:13px;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);box-shadow:0 10px 26px rgba(238,42,123,.28);transition:.2s}
+.uf2-ig:hover{transform:translateY(-2px)}
+.uf2-ig svg{width:18px;height:18px}
+.uf2 h4{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;font-weight:700}
+body.rtl .uf2 h4{letter-spacing:0}
+.uf2 ul{list-style:none;display:grid;gap:11px;padding:0}
+.uf2 ul a{color:rgba(255,255,255,.68);text-decoration:none;transition:.2s;display:inline-block}
+.uf2 ul a:hover{color:#fff;transform:translateX(4px)}
+body.rtl .uf2 ul a:hover{transform:translateX(-4px)}
+.uf2-ct{display:grid;gap:10px;margin-top:6px}
+.uf2-ct a,.uf2-ct span{color:rgba(255,255,255,.68);text-decoration:none;line-height:1.5}
+.uf2-ct a:hover{color:#fff}
+.uf2-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 26px;margin-bottom:6px;border-radius:20px;background:linear-gradient(135deg,rgba(51,88,199,.32),rgba(227,6,19,.16));border:1px solid rgba(255,255,255,.1)}
+.uf2-cta b{color:#fff;font-size:17px}
+.uf2-cta a{background:#e30613;color:#fff;font-weight:600;padding:12px 24px;border-radius:999px;text-decoration:none;box-shadow:0 12px 26px rgba(227,6,19,.3)}
+.uf2-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:20px 0 calc(24px + env(safe-area-inset-bottom,0));margin-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:rgba(255,255,255,.5)}
+@media(max-width:900px){.uf2-top{grid-template-columns:1fr 1fr}.uf2-brand{grid-column:1/-1}}
+@media(max-width:560px){.uf2-top{grid-template-columns:1fr;text-align:center;justify-items:center}.uf2-brand p{margin-inline:auto}.uf2-cta{justify-content:center;text-align:center}.uf2-bot{justify-content:center;text-align:center}}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--cb);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;transition:.2s}
+.pc:hover{border-color:var(--acc);box-shadow:0 12px 30px var(--accg);transform:translateY(-3px)}
+.pc .no{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:700;background:var(--accg);border:1px solid var(--cb)}
+.pc h3{font-size:17px;line-height:1.3}
+.pc small{color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+body.rtl .pc small{letter-spacing:0}
+.pc .ml{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.pc .ml a{font-size:12.5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--cb);transition:.2s}
+.pc .ml a:hover{border-color:var(--acc);background:var(--accg)}
+.cc{background:var(--card);border:1px solid var(--cb);border-radius:20px;padding:22px;display:flex;gap:16px;align-items:flex-start;transition:.2s}
+a.cc:hover{border-color:var(--acc);box-shadow:0 12px 30px var(--accg);transform:translateY(-3px)}
+.cc .i{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--accg)}
+.cc small{display:block;color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+body.rtl .cc small{letter-spacing:0}
+.cc b{font-size:16px;font-weight:600;word-break:break-word}
+form.f{display:grid;gap:14px}
+form.f .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form.f label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+form.f input,form.f textarea,form.f select{font:inherit;color:#fff;background:rgba(255,255,255,.06);border:1px solid var(--cb);border-radius:14px;padding:13px 16px;outline:none;width:100%}
+form.f select option{color:#000}
+form.f input:focus,form.f textarea:focus,form.f select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accg)}
+form.f textarea{min-height:140px;resize:vertical}
+form.f button{justify-self:start;border:0;cursor:pointer;font:600 15px 'Inter',sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{text-align:center;background:var(--card);border:1px solid var(--cb);border-radius:20px;padding:22px 12px}
+.stat b{display:block;font-family:'Orbitron',sans-serif;font-size:32px;color:var(--acc)}
+.stat span{color:var(--txt);font-size:13.5px}
+.sch{background:var(--card);border:1px solid var(--cb);border-radius:20px;padding:22px}
+.sch h3{margin-bottom:12px;font-size:17px}
+.sch ul{list-style:none;display:grid;gap:8px}
+.sch li a{display:flex;gap:10px;align-items:center;color:var(--txt);transition:.2s}
+.sch li a:hover{color:#fff;transform:translateX(4px)}
+body.rtl .sch li a:hover{transform:translateX(-4px)}
+.map{display:block;margin-top:16px}
+@media(max-width:560px){form.f .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a id="back" class="back" href="index.html">← Pathfinder</a>
+<div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">عربي</button><button data-l="fr">FR</button></div></div></header>
+<div class="wrap"><div class="hero" id="hero"></div><main id="main"></main></div>
+<footer class="uf2" id="foot"></footer>
+<script>
+const UF_F={"tagline": {"en": "Université Française d’Égypte • Discover, explore, and register with clarity.", "ar": "الجامعة الفرنسية في مصر • اكتشف، استكشف، وسجل بوضوح.", "fr": "Université Française d’Égypte • Découvrir, explorer et s’inscrire clairement."}, "explore": {"en": "Explore", "ar": "استكشف", "fr": "Explorer"}, "discover": {"en": "Discover", "ar": "تعرّف علينا", "fr": "Découvrir"}, "apply": {"en": "Apply", "ar": "التقديم", "fr": "Candidater"}, "home": {"en": "Home", "ar": "الرئيسية", "fr": "Accueil"}, "quiz": {"en": "Career Quiz", "ar": "اختبار المسار المهني", "fr": "Quiz carrière"}, "programs": {"en": "Programs", "ar": "البرامج", "fr": "Programmes"}, "about": {"en": "About UFE", "ar": "عن UFE", "fr": "À propos"}, "partners": {"en": "Partners", "ar": "الشركاء", "fr": "Partenaires"}, "contact": {"en": "Contact", "ar": "اتصل بنا", "fr": "Contact"}, "register": {"en": "Register", "ar": "سجّل الآن", "fr": "S’inscrire"}, "admission": {"en": "Admissions", "ar": "القبول", "fr": "Admissions"}, "follow": {"en": "Follow us", "ar": "تابعنا", "fr": "Suivez-nous"}, "rights": {"en": "© 2026 Université Française d’Égypte", "ar": "© 2026 الجامعة الفرنسية في مصر", "fr": "© 2026 Université Française d’Égypte"}, "addr": {"en": "37 Ismailia Desert Road, Al Shorouk City, Cairo 11837", "ar": "37 طريق الإسماعيلية الصحراوي، مدينة الشروق، القاهرة 11837", "fr": "37 route Caire-Ismaïlia, Ville de Chorouk, Le Caire 11837"}}, UF_APPLY="https://ufe.edu.eg/application-redirection/", UF_IG="https://www.instagram.com/universitefrancaisedegypte?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==", UF_SVG="<svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.1\" fill=\"currentColor\"/></svg>";
+function uf2Footer(lang,P,H){
+ const f=k=>UF_F[k][lang];
+ return `<div class="uf2-glow"></div><div class="uf2-w">
+ <div class="uf2-top">
+  <div class="uf2-brand"><a class="lg" href="${P}index.html?lang=${lang}"><img src="${H}visuals/UFE_Logo_Transparent.png" alt="UFE" onerror="this.style.display='none'"><span>UFE 2026</span></a>
+   <p>${f('tagline')}</p>
+   <a class="uf2-ig" href="${UF_IG}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${UF_SVG}<span>${f('follow')}</span></a></div>
+  <div><h4>${f('explore')}</h4><ul><li><a href="${P}index.html?lang=${lang}">${f('home')}</a></li><li><a href="${P}index.html?lang=${lang}#quiz">${f('quiz')}</a></li><li><a href="${P}index.html?lang=${lang}#programs">${f('programs')}</a></li></ul></div>
+  <div><h4>${f('discover')}</h4><ul><li><a href="${P}about.html">${f('about')}</a></li><li><a href="${P}partners.html">${f('partners')}</a></li><li><a href="${P}contact.html">${f('contact')}</a></li></ul></div>
+  <div><h4>${f('admission')}</h4><div class="uf2-ct"><a href="${UF_APPLY}" target="_blank" rel="noopener noreferrer">${f('register')}</a><a href="mailto:admission@ufe.edu.eg">admission@ufe.edu.eg</a><a href="tel:17054">17054</a><span>${f('addr')}</span></div></div>
+ </div>
+ <div class="uf2-cta"><b>${f('register')} →</b><a href="${UF_APPLY}" target="_blank" rel="noopener noreferrer">${f('register')}</a></div>
+ <div class="uf2-bot"><span>${f('rights')}</span><span>UFE • Pathfinder</span></div></div>`;
+}
+
+const ALL=[{"slug": "afl", "ic": "🗣️", "name": {"en": "Applied Foreign Languages", "ar": "اللغات الأجنبية التطبيقية", "fr": "Langues Étrangères Appliquées"}}, {"slug": "bida", "ic": "📈", "name": {"en": "Business Informatics and Data Analytics", "ar": "المعلوماتية الإدارية وتحليل البيانات", "fr": "Informatique de Gestion et Analyse de Données"}}, {"slug": "dm", "ic": "📱", "name": {"en": "Digital Marketing", "ar": "التسويق الرقمي", "fr": "Marketing Digital"}}, {"slug": "em", "ic": "💼", "name": {"en": "Economics and Management, Major Management", "ar": "الاقتصاد والإدارة – تخصص الإدارة", "fr": "Économie et Gestion, filière Gestion"}}, {"slug": "hm", "ic": "🏨", "name": {"en": "Hospitality Management", "ar": "إدارة الضيافة", "fr": "Gestion Hôtelière"}}, {"slug": "arch", "ic": "🏛️", "name": {"en": "Architectural Engineering", "ar": "الهندسة المعمارية", "fr": "Ingénierie Architecturale"}}, {"slug": "mme", "ic": "⚙️", "name": {"en": "Mechanical and Mechatronics Engineering", "ar": "الهندسة الميكانيكية والميكاترونيكس", "fr": "Génie Mécanique et Mécatronique"}}, {"slug": "urb", "ic": "🏙️", "name": {"en": "Urban Engineering", "ar": "الهندسة العمرانية", "fr": "Ingénierie Urbaine"}}, {"slug": "aids", "ic": "🧠", "name": {"en": "Artificial Intelligence and Data Science Engineering", "ar": "هندسة الذكاء الاصطناعي وعلوم البيانات", "fr": "Ingénierie IA et Science des Données"}}, {"slug": "cyb", "ic": "🔐", "name": {"en": "Cybersecurity and Communications Engineering", "ar": "هندسة الأمن السيبراني والاتصالات", "fr": "Ingénierie Cybersécurité et Communications"}}, {"slug": "esr", "ic": "🦾", "name": {"en": "Embedded Systems and Robotics Engineering", "ar": "هندسة النظم المدمجة والروبوتات", "fr": "Ingénierie Systèmes Embarqués et Robotique"}}], PG={"f": 1, "ic": "🏛️", "title": {"en": "About UFE", "ar": "عن الجامعة الفرنسية في مصر", "fr": "À propos de l’UFE"}, "tag": {"en": "A Franco-Egyptian university where French degrees are earned right here in Egypt.", "ar": "جامعة فرنسية-مصرية تمنحك شهادات فرنسية داخل مصر.", "fr": "Une université franco-égyptienne où l’on obtient des diplômes français en Égypte."}, "intro": {"en": "The Université Française d’Égypte (UFE), founded in 2002, is a higher-education institution under the dual supervision of the Egyptian and French ministries of higher education. It works with a consortium of French universities that bring accredited French degrees to Egypt, so students can earn internationally recognized diplomas without leaving the country, and continue to master’s programs in France, Europe and beyond.", "ar": "تأسست الجامعة الفرنسية في مصر (UFE) عام 2002، وهي مؤسسة للتعليم العالي تحت الإشراف المزدوج لوزارتي التعليم العالي المصرية والفرنسية. تعمل مع اتحاد من الجامعات الفرنسية التي تقدم شهادات فرنسية معتمدة داخل مصر، ليحصل الطلاب على دبلومات معترف بها دوليًا دون مغادرة البلاد، ويمكنهم متابعة الماجستير في فرنسا وأوروبا وخارجها.", "fr": "L’Université Française d’Égypte (UFE), fondée en 2002, est un établissement d’enseignement supérieur placé sous la double tutelle des ministères égyptien et français de l’enseignement supérieur. Elle s’appuie sur un consortium d’universités françaises qui apportent des diplômes français accrédités en Égypte, pour obtenir des diplômes reconnus à l’international sans quitter le pays et poursuivre en master en France, en Europe ou ailleurs."}, "stats": [["2002", {"en": "Year founded", "ar": "سنة التأسيس", "fr": "Année de création"}], ["3", {"en": "Schools", "ar": "كليات", "fr": "Écoles"}], ["11", {"en": "Majors on Pathfinder", "ar": "تخصصًا على المرشد", "fr": "Filières sur Pathfinder"}], ["3", {"en": "Languages of teaching: EN · FR · AR", "ar": "لغات التدريس: EN · FR · AR", "fr": "Langues : EN · FR · AR"}]], "why": [{"en": "Dual supervision by Egyptian and French ministries of higher education.", "ar": "إشراف مزدوج من وزارتي التعليم العالي المصرية والفرنسية.", "fr": "Double tutelle des ministères égyptien et français de l’enseignement supérieur."}, {"en": "French diplomas recognized in Egypt and in Europe, in partnership with leading French universities.", "ar": "شهادات فرنسية معترف بها في مصر وأوروبا بالشراكة مع جامعات فرنسية رائدة.", "fr": "Diplômes français reconnus en Égypte et en Europe, avec de grandes universités françaises."}, {"en": "Egyptian and foreign faculty, plus visiting professors from French partner universities.", "ar": "هيئة تدريس مصرية وأجنبية وأساتذة زائرون من الجامعات الفرنسية الشريكة.", "fr": "Enseignants égyptiens et étrangers, et professeurs invités des universités françaises partenaires."}, {"en": "Internships, exchange semesters and a Career Center to support your path to the job market.", "ar": "تدريب وفصول تبادل ومركز توظيف لدعم طريقك إلى سوق العمل.", "fr": "Stages, semestres d’échange et Career Center pour accompagner votre insertion professionnelle."}], "schools": [[0, {"en": "Social Sciences & Applied Languages", "ar": "العلوم الاجتماعية واللغات التطبيقية", "fr": "Sciences sociales et langues appliquées"}, ["afl"]], [1, {"en": "Business & Information Systems", "ar": "الأعمال ونظم المعلومات", "fr": "Business et systèmes d’information"}, ["bida", "dm", "em", "hm"]], [2, {"en": "Engineering & Architecture", "ar": "الهندسة والعمارة", "fr": "Ingénierie et architecture"}, ["arch", "mme", "urb", "aids", "cyb", "esr"]]], "h": {"intro": {"en": "Our story", "ar": "قصتنا", "fr": "Notre histoire"}, "why": {"en": "Why UFE?", "ar": "لماذا UFE؟", "fr": "Pourquoi l’UFE ?"}, "sch": {"en": "Our schools and majors", "ar": "كلياتنا وتخصصاتنا", "fr": "Nos écoles et filières"}, "cta": {"en": "Meet our partners", "ar": "تعرّف على شركائنا", "fr": "Découvrez nos partenaires"}, "cta2": {"en": "Contact us", "ar": "اتصل بنا", "fr": "Contactez-nous"}}}, KIND="about", APPLY="https://ufe.edu.eg/application-redirection/", IGU="https://www.instagram.com/universitefrancaisedegypte?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==";
+const NAVB={"back": {"en": "Pathfinder", "ar": "المرشد المهني", "fr": "Pathfinder"}};
+let lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('ufeLang')||'en';
+if(!['en','ar','fr'].includes(lang))lang='en';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r=v=>typeof v==='string'?v:v[lang]; const bySlug=s=>ALL.find(a=>a.slug===s);
+const mlink=s=>{const a=bySlug(s);return `<a href="majors/${a.slug}.html?lang=${lang}">${a.ic} ${esc(r(a.name))}</a>`};
+function main(){
+ const h=PG.h;
+ if(KIND==='about') return `
+  <section><h2>${r(h.intro)}</h2><div class="panel"><p>${esc(r(PG.intro))}</p></div></section>
+  <section><div class="stats">${PG.stats.map(s=>`<div class="stat"><b>${s[0]}</b><span>${esc(r(s[1]))}</span></div>`).join('')}</div></section>
+  <section><h2>${r(h.why)}</h2><ul class="why">${PG.why.map(w=>`<li>${esc(r(w))}</li>`).join('')}</ul></section>
+  <section><h2>${r(h.sch)}</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${PG.schools.map(s=>`<div class="sch" data-f="${s[0]}"><h3>${esc(r(s[1]))}</h3><ul>${s[2].map(x=>`<li>${mlink(x)}</li>`).join('')}</ul></div>`).join('')}</div></section>
+  <section><div class="cta"><div><h3>${r(h.cta)}</h3></div><div class="ct"><a class="btn" href="partners.html?lang=${lang}">${r(h.cta)}</a><a class="btn ghost" href="contact.html?lang=${lang}">${r(h.cta2)}</a></div></div></section>`;
+ if(KIND==='partners') return `
+  <section><div class="panel"><p>${esc(r(PG.intro))}</p></div></section>
+  <section><h2>${r(h.list)}</h2><div class="pgrid">${PG.list.map((p,i)=>`<div class="pc"><div class="no">${String(i+1).padStart(2,'0')}</div><div><h3>${esc(p[0])}</h3><small>${esc(r(p[1]))}</small></div><div class="ml">${p[2].map(mlink).join('')}</div></div>`).join('')}</div>
+   <p class="after">${esc(r(PG.extra))}</p></section>
+  <section><div class="cta"><div><h3>${r(h.cta)}</h3></div><div class="ct"><a class="btn" href="index.html?lang=${lang}#quiz">${r(h.cta)}</a><a class="btn ghost" href="contact.html?lang=${lang}">${r(h.cta2)}</a></div></div></section>`;
+ return `
+  <section><h2>${r(h.info)}</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+   <a class="cc" href="tel:17054"><div class="i">📞</div><div><small>${r(h.hot)}</small><b>17054</b></div></a>
+   <a class="cc" href="mailto:admission@ufe.edu.eg"><div class="i">✉️</div><div><small>${r(h.mail)}</small><b>admission@ufe.edu.eg</b></div></a>
+   <div class="cc"><div class="i">📱</div><div><small>${r(h.mob)}</small><b>+20 127 111 2791<br>+20 155 108 4384<br>+20 155 109 7287</b></div></div>
+   <div class="cc"><div class="i">📍</div><div><small>${r(h.addr)}</small><b>${esc(r(PG.addr))}</b><a class="map" href="https://www.google.com/maps/search/?api=1&query=French+University+in+Egypt+Al+Shorouk" target="_blank" rel="noopener noreferrer" style="color:var(--acc)">${r(h.map)} →</a></div></div>
+   <a class="cc" href="${IGU}" target="_blank" rel="noopener noreferrer"><div class="i">📸</div><div><small>${r(h.ig)}</small><b>@universitefrancaisedegypte</b></div></a>
+   <a class="cc" href="${APPLY}" target="_blank" rel="noopener noreferrer"><div class="i">📝</div><div><small>${r(h.apply)}</small><b>ufe.edu.eg →</b></div></a></div></section>
+  <section><h2>${r(h.form)}</h2><div class="panel"><form class="f" id="cf">
+   <div class="row"><label>${r(h.name)}<input id="cn" required></label><label>${r(h.email)}<input id="ce" type="email" required></label></div>
+   <label>${r(h.topic)}<select id="ct"><option>${r(h.t1)}</option><option>${r(h.t2)}</option><option>${r(h.t3)}</option></select></label>
+   <label>${r(h.msg)}<textarea id="cm" required></textarea></label>
+   <button class="btn" type="submit">${r(h.send)}</button><p class="note">${r(h.note)}</p></form></div></section>`;
+}
+function render(){
+ try{localStorage.setItem('ufeLang',lang)}catch(e){}
+ document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');document.documentElement.dataset.f=PG.f;
+ document.title=r(PG.title)+' | UFE Pathfinder';
+ document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ $('#back').innerHTML='<span class="ar">←</span> '+r(NAVB.back);$('#back').href='index.html?lang='+lang;
+ $('#hero').innerHTML=`<div class="hero-row"><div class="hic">${PG.ic}</div><div><h1>${esc(r(PG.title))}</h1><p class="tag">${esc(r(PG.tag))}</p></div></div>`;
+ $('#main').innerHTML=main();
+ $('#foot').innerHTML=uf2Footer(lang,'','../');
+ const cf=$('#cf'); if(cf) cf.onsubmit=e=>{e.preventDefault();const s=encodeURIComponent('[UFE Pathfinder] '+$('#ct').value);const b=encodeURIComponent($('#cm').value+'\n\n— '+$('#cn').value+' ('+$('#ce').value+')');location.href='mailto:admission@ufe.edu.eg?subject='+s+'&body='+b};
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render();history.replaceState(null,'','?lang='+lang)});
+render();
+</script>
+</body>
+</html>

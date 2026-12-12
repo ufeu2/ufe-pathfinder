@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Pathfinder | Career Compass</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --blue: #3358c7;
+            --blue-g: rgba(51, 88, 199, .4);
+            --red: #ff2d55;
+            --red-g: rgba(255, 45, 85, .4);
+            --gold: #ffd700;
+            --gold-g: rgba(255, 215, 0, .4);
+            --green: #00e676;
+            --green-g: rgba(0, 230, 118, .4);
+            --purple: #a855f7;
+            --purple-g: rgba(168, 85, 247, .4);
+            --cyan: #06b6d4;
+            --cyan-g: rgba(6, 182, 212, .4);
+            --bg: #050a18;
+            --card: rgba(255, 255, 255, .05);
+            --card-b: rgba(255, 255, 255, .08);
+            --txt: rgba(255, 255, 255, .5);
+            --txt-m: rgba(255, 255, 255, .3)
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+            background: var(--bg);
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none
+        }
+
+        body.rtl {
+            direction: rtl
+        }
+
+        #fx {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            animation: si .5s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        @keyframes si {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(.98)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        @keyframes fiu {
+            0% {
+                opacity: 0;
+                transform: translateY(25px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px var(--red-g)
+            }
+
+            50% {
+                box-shadow: 0 0 40px var(--red-g), 0 0 60px rgba(255, 45, 85, .12)
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            20% {
+                transform: translateX(-4px)
+            }
+
+            40% {
+                transform: translateX(4px)
+            }
+
+            60% {
+                transform: translateX(-3px)
+            }
+
+            80% {
+                transform: translateX(2px)
+            }
+        }
+
+        @keyframes comboIn {
+            0% {
+                opacity: 0;
+                transform: scale(1.6)
+            }
+
+            50% {
+                transform: scale(.9)
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        @keyframes scorePop {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(.5)
+            }
+        }
+
+        @keyframes cardFlip {
+            0% {
+                transform: rotateY(90deg);
+                opacity: 0
+            }
+
+            100% {
+                transform: rotateY(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes starPop {
+            0% {
+                transform: scale(0) rotate(-20deg);
+                opacity: 0
+            }
+
+            60% {
+                transform: scale(1.3) rotate(5deg);
+                opacity: 1
+            }
+
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes timerPulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
+        }
+
+        @keyframes bgShift {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+                opacity: 0
+            }
+
+            50% {
+                transform: scale(1.15)
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        @keyframes slideUp {
+            0% {
+                transform: translateY(100%);
+                opacity: 0
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0);
+                opacity: .5
+            }
+
+            100% {
+                transform: scale(4);
+                opacity: 0
+            }
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at 20% 0%, rgba(51, 88, 199, .12) 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(255, 45, 85, .07) 0%, transparent 50%), var(--bg);
+            background-size: 200% 200%;
+            animation: bgShift 15s ease-in-out infinite
+        }
+
+        .french-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 10000;
+            background: linear-gradient(90deg, var(--blue) 0%, var(--blue) 33.33%, #fff 33.33%, #fff 66.66%, var(--red) 66.66%, var(--red) 100%)
+        }
+
+        #splash {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            z-index: 10
+        }
+
+        .splash-icon {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(255, 45, 85, .3));
+            margin-bottom: 20px
+        }
+
+        .splash-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 7vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff, var(--blue), var(--red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px
+        }
+
+        .splash-sub {
+            color: var(--txt);
+            font-size: clamp(.8rem, 2.5vw, 1rem);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 50px
+        }
+
+        .splash-tap {
+            color: var(--txt-m);
+            font-size: 14px;
+            animation: pulse 2s ease-in-out infinite;
+            letter-spacing: 2px
+        }
+
+        .navbar {
+            position: fixed;
+            top: 3px;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all .4s;
+            background: transparent
+        }
+
+        .navbar.scrolled {
+            background: rgba(5, 10, 24, .92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, .3);
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none
+        }
+
+        .nav-logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--blue), var(--red));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            box-shadow: 0 3px 12px var(--blue-g)
+        }
+
+        .nav-logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, .55);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: color .3s;
+            position: relative
+        }
+
+        .nav-links a:hover {
+            color: #fff
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--red);
+            transition: width .3s
+        }
+
+        .nav-links a:hover::after {
+            width: 100%
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--red), #c41e2a) !important;
+            color: #fff !important;
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-weight: 600 !important;
+            box-shadow: 0 3px 12px var(--red-g);
+            transition: all .3s !important
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--red-g) !important
+        }
+
+        .nav-cta::after {
+            display: none !important
+        }
+
+        .lang-wrap {
+            position: relative
+        }
+
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .08);
+            color: rgba(255, 255, 255, .6);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, .1);
+            color: #fff
+        }
+
+        .lang-btn .arr {
+            font-size: 8px;
+            transition: transform .3s
+        }
+
+        .lang-btn.open .arr {
+            transform: rotate(180deg)
+        }
+
+        .lang-dd {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: rgba(5, 10, 24, .96);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            padding: 5px;
+            min-width: 180px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .5);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(.95);
+            transition: all .25s cubic-bezier(.16, 1, .3, 1);
+            z-index: 200
+        }
+
+        body.rtl .lang-dd {
+            right: auto;
+            left: 0
+        }
+
+        .lang-dd.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1)
+        }
+
+        .lang-dd-title {
+            padding: 6px 10px 3px;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--txt-m);
+            text-transform: uppercase;
+            letter-spacing: 1.5px
+        }
+
+        .lang-opt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            color: rgba(255, 255, 255, .6);
+            font-size: 12px;
+            transition: all .2s
+        }
+
+        body.rtl .lang-opt {
+            text-align: right
+        }
+
+        .lang-opt:hover {
+            background: rgba(51, 88, 199, .2);
+            color: #fff
+        }
+
+        .lang-opt.active {
+            background: rgba(51, 88, 199, .25);
+            color: #fff
+        }
+
+        .lang-opt .lf {
+            font-size: 16px;
+            width: 24px;
+            text-align: center
+        }
+
+        .lang-opt .ln {
+            font-weight: 600
+        }
+
+        .lang-opt .ls {
+            font-size: 9px;
+            color: var(--txt-m);
+            margin-top: 1px
+        }
+
+        .lang-opt .lc {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--red);
+            opacity: 0;
+            transition: opacity .2s
+        }
+
+        body.rtl .lang-opt .lc {
+            margin-left: 0;
+            margin-right: auto
+        }
+
+        .lang-opt.active .lc {
+            opacity: 1
+        }
+
+        .mob-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 24px 70px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-content {
+            max-width: 680px
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 45, 85, .1);
+            border: 1px solid rgba(255, 45, 85, .25);
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            animation: fiu .8s .2s both
+        }
+
+        .hero-badge-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--red);
+            animation: pulse 2s infinite
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5.5vw, 3.4rem);
+            font-weight: 900;
+            line-height: 1.15;
+            color: #fff;
+            margin-bottom: 18px;
+            animation: fiu .8s .4s both
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--red), #ff8a92);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hero-desc {
+            font-size: clamp(.85rem, 2.2vw, 1rem);
+            line-height: 1.7;
+            color: rgba(255, 255, 255, .5);
+            margin-bottom: 30px;
+            max-width: 520px;
+            animation: fiu .8s .6s both
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            animation: fiu .8s .8s both
+        }
+
+        .btn-gp {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, var(--red), #c41e2a);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: .4px;
+            border: none;
+            cursor: pointer;
+            transition: all .3s;
+            box-shadow: 0 5px 20px var(--red-g);
+            font-family: inherit;
+            animation: glow 3s ease-in-out infinite
+        }
+
+        .btn-gp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--red-g)
+        }
+
+        .btn-go {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: transparent;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: .4px;
+            border: 2px solid rgba(255, 255, 255, .15);
+            cursor: pointer;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .btn-go:hover {
+            border-color: rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .03);
+            transform: translateY(-2px)
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, .05);
+            animation: fiu .8s 1s both
+        }
+
+        .hs-n {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.4rem, 3.5vw, 2rem);
+            font-weight: 900;
+            color: #fff
+        }
+
+        .hs-n span {
+            color: var(--red)
+        }
+
+        .hs-l {
+            font-size: 11px;
+            color: var(--txt);
+            margin-top: 2px;
+            letter-spacing: .4px
+        }
+
+        .hero-deco {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 45, 85, .12);
+            animation: dSpin 20s linear infinite
+        }
+
+        .hero-deco::before {
+            content: '';
+            position: absolute;
+            inset: 22px;
+            border-radius: 50%;
+            border: 1px solid rgba(51, 88, 199, .12);
+            animation: dSpin 15s linear infinite reverse
+        }
+
+        .hero-deco::after {
+            content: '🎓';
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            filter: drop-shadow(0 0 15px rgba(255, 45, 85, .2))
+        }
+
+        @keyframes dSpin {
+            0% {
+                transform: translateY(-50%) rotate(0)
+            }
+
+            100% {
+                transform: translateY(-50%) rotate(360deg)
+            }
+        }
+
+        .welcome-sec {
+            padding: 70px 24px;
+            background: rgba(5, 10, 24, .4);
+            border-top: 1px solid rgba(255, 255, 255, .03);
+            border-bottom: 1px solid rgba(255, 255, 255, .03)
+        }
+
+        .welcome-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center
+        }
+
+        .stag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 12px
+        }
+
+        .stag::before {
+            content: '';
+            width: 22px;
+            height: 2px;
+            background: var(--red)
+        }
+
+        .stitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            margin-bottom: 16px
+        }
+
+        .stext {
+            font-size: 14px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, .4);
+            margin-bottom: 20px
+        }
+
+        .wf-item {
+            display: flex;
+            gap: 14px;
+            padding: 18px;
+            background: var(--card);
+            border: 1px solid var(--card-b);
+            border-radius: 13px;
+            margin-bottom: 12px;
+            transition: all .3s
+        }
+
+        .wf-item:hover {
+            background: rgba(255, 255, 255, .07);
+            border-color: rgba(51, 88, 199, .18);
+            transform: translateX(4px)
+        }
+
+        .wf-ic {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px
+        }
+
+        .wf-t {
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 3px
+        }
+
+        .wf-d {
+            color: rgba(255, 255, 255, .3);
+            font-size: 12px;
+            line-height: 1.4
+        }
+
+        .prog-sec {
+            padding: 70px 24px
+        }
+
+        .prog-hdr {
+            max-width: 1000px;
+            margin: 0 auto 40px
+        }
+
+        .prog-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px
+        }
+
+        .pcard {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: var(--card);
+            border: 1px solid var(--card-b);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all .4s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer
+        }
+
+        .pcard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), #fff, var(--red));
+            opacity: 0;
+            transition: opacity .4s
+        }
+
+        .pcard:hover {
+            background: rgba(255, 255, 255, .06);
+            transform: translateY(-5px);
+            border-color: rgba(51, 88, 199, .18);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .25)
+        }
+
+        .pcard:hover::before {
+            opacity: 1
+        }
+
+        .pc-ic {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px
+        }
+
+        .pc-n {
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px
+        }
+
+        .pc-d {
+            color: rgba(255, 255, 255, .3);
+            font-size: 12px;
+            line-height: 1.4;
+            margin-bottom: 14px
+        }
+
+        .pc-l {
+            color: var(--red);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: gap .3s
+        }
+
+        .pc-l:hover {
+            gap: 8px
+        }
+
+        .home-ft {
+            padding: 24px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, .03);
+            color: var(--txt-m);
+            font-size: 12px;
+            position: relative;
+            z-index: 10
+        }
+
+        #profile {
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10
+        }
+
+        .profile-card {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(255, 255, 255, .04);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 24px;
+            padding: 32px 24px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(51, 88, 199, .02), transparent, rgba(255, 45, 85, .02), transparent);
+            animation: cSh 8s linear infinite;
+            pointer-events: none
+        }
+
+        @keyframes cSh {
+            0% {
+                transform: rotate(0)
+            }
+
+            100% {
+                transform: rotate(360deg)
+            }
+        }
+
+        .profile-icon {
+            font-size: 46px;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 18px rgba(51, 88, 199, .3))
+        }
+
+        .profile-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-align: center
+        }
+
+        .profile-sub {
+            color: var(--txt);
+            font-size: 12px;
+            margin-bottom: 24px;
+            text-align: center
+        }
+
+        .fg {
+            margin-bottom: 16px;
+            text-align: left
+        }
+
+        .fg label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: rgba(255, 255, 255, .65)
+        }
+
+        .fg label span {
+            color: var(--red)
+        }
+
+        .fg input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 11px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, .03);
+            color: #fff;
+            transition: all .3s;
+            font-family: inherit;
+            outline: none
+        }
+
+        .fg input::placeholder {
+            color: var(--txt-m)
+        }
+
+        .fg input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(51, 88, 199, .12);
+            background: rgba(255, 255, 255, .05)
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--blue), #1a3a8a);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            border-radius: 13px;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: all .3s;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden
+        }
+
+        .btn-start::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1), transparent);
+            transition: left .5s
+        }
+
+        .btn-start:hover::before {
+            left: 100%
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--blue-g)
+        }
+
+        .lang-qbtn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(51, 88, 199, .08);
+            border: 1px solid rgba(51, 88, 199, .15);
+            color: var(--blue);
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        body.rtl .lang-qbtn {
+            right: auto;
+            left: 14px
+        }
+
+        .lang-qbtn:hover {
+            background: rgba(51, 88, 199, .15)
+        }
+
+        .lang-qbtn .arr {
+            font-size: 7px;
+            transition: transform .3s
+        }
+
+        .lang-qbtn.open .arr {
+            transform: rotate(180deg)
+        }
+
+        .lang-qdd {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 14px;
+            z-index: 25;
+            background: rgba(5, 10, 24, .96);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 11px;
+            padding: 4px;
+            min-width: 160px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .5);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-5px) scale(.95);
+            transition: all .25s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        body.rtl .lang-qdd {
+            right: auto;
+            left: 14px
+        }
+
+        .lang-qdd.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1)
+        }
+
+        .lq-opt {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+            color: rgba(255, 255, 255, .6);
+            font-size: 11px;
+            transition: all .2s
+        }
+
+        body.rtl .lq-opt {
+            text-align: right
+        }
+
+        .lq-opt:hover {
+            background: rgba(51, 88, 199, .2);
+            color: #fff
+        }
+
+        .lq-opt.active {
+            background: rgba(51, 88, 199, .25);
+            color: #fff
+        }
+
+        .lq-opt .lqf {
+            font-size: 14px
+        }
+
+        .lq-opt .lqc {
+            margin-left: auto;
+            font-size: 10px;
+            color: var(--red);
+            opacity: 0;
+            transition: opacity .2s
+        }
+
+        body.rtl .lq-opt .lqc {
+            margin-left: 0;
+            margin-right: auto
+        }
+
+        .lq-opt.active .lqc {
+            opacity: 1
+        }
+
+        #quiz {
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0;
+            position: relative;
+            z-index: 10
+        }
+
+        .game-hud {
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 14px 18px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .xp-wrap {
+            width: 100px;
+            height: 7px;
+            background: rgba(255, 255, 255, .06);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            width: 0%;
+            transition: width .4s;
+            border-radius: 10px
+        }
+
+        .hud-level {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 8px var(--gold-g)
+        }
+
+        .hud-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .hud-combo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            opacity: 0;
+            transition: all .2s;
+            text-shadow: 0 0 10px var(--gold-g)
+        }
+
+        .hud-combo.on {
+            opacity: 1;
+            animation: comboIn .3s ease-out
+        }
+
+        .quiz-body {
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 10px 18px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column
+        }
+
+        .q-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px
+        }
+
+        .q-count {
+            color: var(--txt);
+            font-size: 11px;
+            font-weight: 500
+        }
+
+        .q-streak {
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity .2s
+        }
+
+        .q-streak.on {
+            opacity: 1
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, .05);
+            border-radius: 10px;
+            margin-bottom: 5px;
+            overflow: hidden
+        }
+
+        .timer-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width .1s linear, background .3s;
+            width: 100%;
+            background: var(--green)
+        }
+
+        .timer-fill.warn {
+            background: var(--gold)
+        }
+
+        .timer-fill.danger {
+            background: var(--red);
+            animation: timerPulse .5s ease-in-out infinite
+        }
+
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .dot {
+            width: 8px;
+            height: 3px;
+            background: rgba(255, 255, 255, .06);
+            border-radius: 2px;
+            transition: background .3s
+        }
+
+        .dot.done {
+            background: var(--blue)
+        }
+
+        .dot.now {
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green-g)
+        }
+
+        .q-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 18px;
+            padding: 24px 20px;
+            margin-bottom: 14px;
+            flex-shrink: 0
+        }
+
+        .q-text {
+            font-size: clamp(.95rem, 2.8vw, 1.2rem);
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: left
+        }
+
+        body.rtl .q-text {
+            text-align: right
+        }
+
+        .opts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1
+        }
+
+        .opt-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 255, 255, .05);
+            background: rgba(255, 255, 255, .02);
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all .15s;
+            display: flex;
+            align-items: center;
+            font-family: inherit;
+            color: rgba(255, 255, 255, .75);
+            position: relative;
+            overflow: hidden
+        }
+
+        body.rtl .opt-btn {
+            text-align: right
+        }
+
+        .opt-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), rgba(51, 88, 199, .12), transparent 60%);
+            opacity: 0;
+            transition: opacity .3s
+        }
+
+        .opt-btn:hover {
+            border-color: rgba(51, 88, 199, .25);
+            background: rgba(51, 88, 199, .05)
+        }
+
+        .opt-btn:hover::after {
+            opacity: 1
+        }
+
+        .opt-btn:active {
+            transform: scale(.97)
+        }
+
+        .opt-btn.sel {
+            background: rgba(51, 88, 199, .12);
+            border-color: var(--blue);
+            transform: scale(.97)
+        }
+
+        .opt-btn.sel .ol {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+            transform: scale(1.1)
+        }
+
+        .opt-btn.disabled {
+            pointer-events: none;
+            opacity: .4
+        }
+
+        .ol {
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: rgba(255, 255, 255, .35);
+            font-size: 12px;
+            font-weight: 600;
+            transition: all .2s;
+            flex-shrink: 0
+        }
+
+        body.rtl .ol {
+            margin-right: 0;
+            margin-left: 12px
+        }
+
+        .pu-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, .03)
+        }
+
+        .pu-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, .06);
+            background: rgba(255, 255, 255, .02);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: inherit;
+            color: rgba(255, 255, 255, .45);
+            transition: all .2s
+        }
+
+        .pu-btn:hover:not(.used) {
+            background: rgba(255, 255, 255, .05);
+            border-color: rgba(255, 255, 255, .12);
+            color: #fff
+        }
+
+        .pu-btn.used {
+            opacity: .2;
+            cursor: default;
+            pointer-events: none
+        }
+
+        .pu-btn .pu-ic {
+            font-size: 14px
+        }
+
+        .pu-btn.pu-skip .pu-ic {
+            color: var(--blue)
+        }
+
+        .pu-btn.pu-dbl .pu-ic {
+            color: var(--gold)
+        }
+
+        .pu-btn.pu-time .pu-ic {
+            color: var(--green)
+        }
+
+        .score-popup {
+            position: fixed;
+            pointer-events: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-g);
+            z-index: 10001;
+            animation: scorePop .7s ease-out forwards
+        }
+
+        .quiz-back {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 20;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: rgba(255, 255, 255, .45);
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all .3s
+        }
+
+        body.rtl .quiz-back {
+            left: auto;
+            right: 14px
+        }
+
+        .quiz-back:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff
+        }
+
+        #arcade {
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            padding-top: 70px;
+            position: relative;
+            z-index: 10
+        }
+
+        .arcade-header {
+            text-align: center;
+            margin-bottom: 30px
+        }
+
+        .arcade-emoji {
+            font-size: 50px;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite
+        }
+
+        .arcade-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--gold), var(--red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .arcade-sub {
+            color: var(--txt);
+            font-size: 13px
+        }
+
+        .arcade-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            max-width: 520px;
+            width: 100%
+        }
+
+        .arcade-card {
+            background: var(--card);
+            border: 1px solid var(--card-b);
+            border-radius: 20px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .4s;
+            position: relative;
+            overflow: hidden
+        }
+
+        .arcade-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 120%, var(--ac-glow, .1), transparent 70%);
+            opacity: 0;
+            transition: opacity .4s
+        }
+
+        .arcade-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--ac-border, rgba(255, 255, 255, .15));
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .3)
+        }
+
+        .arcade-card:hover::before {
+            opacity: 1
+        }
+
+        .ac-icon {
+            font-size: 44px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1
+        }
+
+        .ac-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1
+        }
+
+        .ac-desc {
+            color: var(--txt);
+            font-size: 11px;
+            line-height: 1.4;
+            position: relative;
+            z-index: 1
+        }
+
+        .ac-best {
+            margin-top: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold);
+            position: relative;
+            z-index: 1
+        }
+
+        .arcade-back {
+            position: fixed;
+            top: 50px;
+            left: 20px;
+            z-index: 1001;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: rgba(255, 255, 255, .45);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all .3s
+        }
+
+        body.rtl .arcade-back {
+            left: auto;
+            right: 20px
+        }
+
+        .arcade-back:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff
+        }
+
+        .game-screen {
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            padding-top: 70px;
+            position: relative;
+            z-index: 10
+        }
+
+        .game-top {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .game-back {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            color: rgba(255, 255, 255, .45);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all .3s;
+            flex-shrink: 0
+        }
+
+        .game-back:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff
+        }
+
+        .game-hud-c {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .gh-item {
+            text-align: center
+        }
+
+        .gh-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .gh-lbl {
+            font-size: 9px;
+            color: var(--txt-m);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .mem-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            width: 100%;
+            margin-bottom: 20px
+        }
+
+        .mem-card {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            cursor: pointer;
+            perspective: 600px;
+            position: relative
+        }
+
+        .mem-card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform .4s;
+            transform-style: preserve-3d
+        }
+
+        .mem-card.flip .mem-card-inner {
+            transform: rotateY(180deg)
+        }
+
+        .mem-card.matched .mem-card-inner {
+            transform: rotateY(180deg)
+        }
+
+        .mem-card.matched {
+            animation: bounceIn .4s ease-out
+        }
+
+        .mem-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden
+        }
+
+        .mem-back {
+            background: linear-gradient(135deg, var(--blue), #1a3a8a);
+            border: 1px solid rgba(255, 255, 255, .1);
+            font-size: 24px
+        }
+
+        .mem-front {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .1);
+            transform: rotateY(180deg);
+            font-size: 32px
+        }
+
+        .mem-card.matched .mem-front {
+            background: rgba(0, 230, 118, .1);
+            border-color: rgba(0, 230, 118, .3)
+        }
+
+        .scramble-word {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: 12px;
+            color: #fff;
+            text-align: center;
+            margin: 20px 0;
+            padding: 30px;
+            background: var(--card);
+            border: 1px solid var(--card-b);
+            border-radius: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .scramble-hint {
+            color: var(--txt);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 20px
+        }
+
+        .scramble-input-row {
+            display: flex;
+            gap: 10px;
+            max-width: 400px;
+            width: 100%;
+            margin-bottom: 16px
+        }
+
+        .scramble-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            font-size: 18px;
+            background: rgba(255, 255, 255, .04);
+            color: #fff;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            outline: none;
+            transition: all .3s
+        }
+
+        .scramble-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, .12)
+        }
+
+        .scramble-submit {
+            background: linear-gradient(135deg, var(--cyan), #0891b2);
+            color: #fff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .scramble-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--cyan-g)
+        }
+
+        .scramble-skip {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, .08);
+            color: var(--txt);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .scramble-skip:hover {
+            border-color: rgba(255, 255, 255, .15);
+            color: #fff
+        }
+
+        .scramble-letters {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px
+        }
+
+        .sc-letter {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, .6);
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .sc-letter:hover {
+            background: rgba(6, 182, 212, .15);
+            border-color: var(--cyan);
+            color: #fff;
+            transform: translateY(-2px)
+        }
+
+        .sc-letter.used {
+            opacity: .2;
+            pointer-events: none
+        }
+
+        .tap-area {
+            width: min(350px, 80vw);
+            height: min(350px, 80vw);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 45, 85, .15), rgba(255, 45, 85, .03));
+            border: 3px solid rgba(255, 45, 85, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all .1s;
+            position: relative;
+            margin: 20px 0
+        }
+
+        .tap-area:active {
+            transform: scale(.95);
+            border-color: rgba(255, 45, 85, .5)
+        }
+
+        .tap-area .tap-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.2rem, 4vw, 1.6rem);
+            font-weight: 900;
+            color: rgba(255, 255, 255, .7);
+            text-align: center;
+            line-height: 1.4;
+            pointer-events: none
+        }
+
+        .tap-ripple {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 45, 85, .3);
+            animation: ripple .6s ease-out forwards;
+            pointer-events: none
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 320px;
+            width: 100%;
+            margin: 16px 0
+        }
+
+        .color-cell {
+            aspect-ratio: 1;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all .15s;
+            border: 3px solid transparent;
+            position: relative
+        }
+
+        .color-cell:hover {
+            transform: scale(1.05)
+        }
+
+        .color-cell:active {
+            transform: scale(.92)
+        }
+
+        .color-cell.correct {
+            animation: bounceIn .3s ease-out;
+            border-color: var(--green);
+            box-shadow: 0 0 20px var(--green-g)
+        }
+
+        .color-cell.wrong {
+            animation: shake .3s ease-out;
+            border-color: var(--red);
+            box-shadow: 0 0 20px var(--red-g)
+        }
+
+        .color-target {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 16px;
+            background: var(--card);
+            border: 1px solid var(--card-b);
+            border-radius: 16px
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, .1)
+        }
+
+        .color-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700
+        }
+
+        .game-over {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 24, .85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 10002;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .game-over.show {
+            display: flex
+        }
+
+        .go-card {
+            background: rgba(255, 255, 255, .05);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            animation: bounceIn .4s ease-out
+        }
+
+        .go-emoji {
+            font-size: 50px;
+            margin-bottom: 10px
+        }
+
+        .go-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 6px
+        }
+
+        .go-sub {
+            color: var(--txt);
+            font-size: 13px;
+            margin-bottom: 20px
+        }
+
+        .go-stats {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px
+        }
+
+        .go-s-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--gold)
+        }
+
+        .go-s-lbl {
+            font-size: 10px;
+            color: var(--txt-m);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px
+        }
+
+        .go-btns {
+            display: flex;
+            gap: 10px
+        }
+
+        .go-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            font-family: inherit;
+            border: none
+        }
+
+        .go-btn-primary {
+            background: linear-gradient(135deg, var(--blue), #1a3a8a);
+            color: #fff
+        }
+
+        .go-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--blue-g)
+        }
+
+        .go-btn-secondary {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .08) !important;
+            color: rgba(255, 255, 255, .6)
+        }
+
+        .go-btn-secondary:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff
+        }
+
+        #results {
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            position: relative;
+            z-index: 10
+        }
+
+        .res-card {
+            width: 100%;
+            max-width: 520px
+        }
+
+        .res-header {
+            text-align: center;
+            margin-bottom: 24px
+        }
+
+        .res-emoji {
+            font-size: 50px;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite
+        }
+
+        .res-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+            font-weight: 900;
+            margin-bottom: 5px
+        }
+
+        .res-sub {
+            color: var(--txt);
+            font-size: 13px
+        }
+
+        .res-name {
+            color: var(--blue);
+            font-weight: 700
+        }
+
+        .res-score-box {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .rsb-item {
+            text-align: center
+        }
+
+        .rsb-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .rsb-lbl {
+            font-size: 10px;
+            color: var(--txt-m);
+            margin-top: 2px
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 5px
+        }
+
+        .star {
+            font-size: 26px;
+            opacity: 0;
+            animation: starPop .4s ease-out forwards
+        }
+
+        .star.filled {
+            color: var(--gold);
+            filter: drop-shadow(0 0 6px var(--gold-g))
+        }
+
+        .star.empty {
+            color: rgba(255, 255, 255, .1)
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            opacity: 0;
+            animation: cardFlip .5s ease-out forwards
+        }
+
+        .result-card.best {
+            border-color: rgba(255, 215, 0, .25);
+            box-shadow: 0 0 25px rgba(255, 215, 0, .06);
+            background: rgba(255, 215, 0, .03)
+        }
+
+        .rc-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            margin-right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0
+        }
+
+        .ic-bus {
+            background: rgba(255, 45, 85, .1);
+            color: var(--red)
+        }
+
+        .ic-dm {
+            background: rgba(51, 88, 199, .1);
+            color: var(--blue)
+        }
+
+        .ic-mgmt {
+            background: rgba(51, 88, 199, .12);
+            color: #5b7ff0
+        }
+
+        .ic-me {
+            background: rgba(0, 230, 118, .08);
+            color: var(--green)
+        }
+
+        .ic-ce {
+            background: rgba(255, 45, 85, .07);
+            color: #ff6b7a
+        }
+
+        .ic-arch {
+            background: rgba(255, 255, 255, .05);
+            color: rgba(255, 255, 255, .6)
+        }
+
+        .ic-al {
+            background: rgba(255, 215, 0, .08);
+            color: var(--gold)
+        }
+
+        .rc-info {
+            flex: 1
+        }
+
+        .rc-top {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .rc-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff
+        }
+
+        .rc-badge {
+            background: rgba(255, 215, 0, .12);
+            color: var(--gold);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            letter-spacing: .4px
+        }
+
+        .rc-desc {
+            font-size: 12px;
+            color: var(--txt);
+            margin: 5px 0 10px;
+            line-height: 1.4
+        }
+
+        .rc-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, .05);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .rc-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            transition: width .6s ease-out
+        }
+
+        .rc-pct {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--blue);
+            margin-left: 12px;
+            flex-shrink: 0;
+            min-width: 38px;
+            text-align: right
+        }
+
+        body.rtl .rc-icon {
+            margin-right: 0;
+            margin-left: 14px
+        }
+
+        body.rtl .rc-pct {
+            margin-left: 0;
+            margin-right: 12px
+        }
+
+        body.rtl .result-card {
+            flex-direction: row-reverse
+        }
+
+        .res-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .btn-retake {
+            background: linear-gradient(135deg, var(--blue), #1a3a8a);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .btn-retake:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px var(--blue-g)
+        }
+
+        .btn-share {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .06);
+            color: rgba(255, 255, 255, .5);
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            font-family: inherit;
+            font-size: 14px
+        }
+
+        .btn-share:hover {
+            border-color: rgba(255, 255, 255, .12);
+            color: #fff;
+            background: rgba(255, 255, 255, .05)
+        }
+
+        .toast {
+            position: fixed;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-15px);
+            background: rgba(5, 10, 24, .95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10003;
+            opacity: 0;
+            transition: all .3s cubic-bezier(.16, 1, .3, 1);
+            pointer-events: none;
+            white-space: nowrap
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0)
+        }
+
+        .toast-ic {
+            font-size: 20px
+        }
+
+        .toast-txt {
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff
+        }
+
+        .toast-sub {
+            font-size: 10px;
+            color: var(--txt)
+        }
+
+        @media(max-width:900px) {
+            .hero-deco {
+                display: none
+            }
+
+            .welcome-inner {
+                grid-template-columns: 1fr;
+                gap: 30px
+            }
+
+            .prog-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .nav-links .nav-text-link {
+                display: none
+            }
+
+            .mob-btn {
+                display: block
+            }
+        }
+
+        @media(max-width:600px) {
+            .hero {
+                padding: 85px 18px 50px
+            }
+
+            .hero-stats {
+                gap: 18px;
+                flex-wrap: wrap
+            }
+
+            .hero-btns {
+                flex-direction: column
+            }
+
+            .btn-gp,
+            .btn-go {
+                width: 100%;
+                justify-content: center
+            }
+
+            .prog-sec,
+            .welcome-sec {
+                padding: 45px 18px
+            }
+
+            .prog-grid {
+                grid-template-columns: 1fr
+            }
+
+            .navbar {
+                padding: 10px 14px
+            }
+
+            .profile-card {
+                padding: 24px 18px
+            }
+
+            .q-card {
+                padding: 18px 16px
+            }
+
+            .game-hud {
+                padding: 10px 14px 0
+            }
+
+            .quiz-body {
+                padding: 8px 14px 14px
+            }
+
+            .arcade-grid {
+                gap: 12px
+            }
+
+            .mem-grid {
+                gap: 8px
+            }
+
+            .result-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center
+            }
+
+            .rc-icon {
+                margin-right: 0 !important;
+                margin-left: 0 !important;
+                margin-bottom: 8px
+            }
+
+            .rc-pct {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                margin-top: 6px
+            }
+
+            body.rtl .result-card {
+                flex-direction: column
+            }
+
+            .wf-item:hover {
+                transform: translateX(0)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important
+            }
+        }
+
+        :root {
+            --blue: #0c5ba8;
+            --red: #e30613;
+            --bg: #061025
+        }
+
+        .ufe-quiz-logo {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 14px;
+            padding: 3px
+        }
+
+        .nav-cta,
+        .btn-gp {
+            background: linear-gradient(135deg, #e30613, #b70510) !important
+        }
+
+        .btn-start,
+        .btn-retake,
+        .go-btn-primary {
+            background: linear-gradient(135deg, #0c5ba8, #001247) !important
+        }
+
+        .navbar.scrolled {
+            background: rgba(6, 16, 37, .92) !important
+        }
+
+        .hero-title {
+            font-family: Orbitron, sans-serif
+        }
+
+        .pcard,
+        .profile-card,
+        .q-card,
+        .result-card {
+            border-color: rgba(255, 255, 255, .12)
+        }
+    </style>
+<style>/* ===== v2: responsive + polish ===== */
+html{-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;min-height:100dvh}
+.screen{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+img{max-width:100%}
+.hero-title{font-size:clamp(2.1rem,8vw,4.5rem);line-height:1.05}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px}
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.pcard,.arcade-card,.result-card,.q-card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pcard,.arcade-card{transition:transform .25s,box-shadow .25s,border-color .25s}
+.pcard:hover,.arcade-card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(51,88,199,.35)}
+.arcade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;width:min(96%,1000px);margin-inline:auto}
+.btn-gp,.btn-start,.go-btn-primary{background:linear-gradient(135deg,#3358c7,#a855f7);box-shadow:0 8px 28px rgba(51,88,199,.45)}
+.res-card,.go-card{width:min(94vw,560px);max-height:96dvh;overflow:auto}
+.profile-card{width:min(94vw,560px);max-height:none;overflow:hidden;overflow:clip}
+.profile-card .lang-qdd{top:50px;right:14px}body.rtl .profile-card .lang-qdd{right:auto;left:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt-btn{min-height:56px}
+.game-hud-c{flex-wrap:wrap;justify-content:center;gap:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qchat-panel{max-width:calc(100vw - 24px)}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.hero-btns>*{flex:1 1 100%}.nav-links .nav-text-link{display:none}}
+/* Reaction Bell */
+.rx-area{width:min(94vw,760px);min-height:calc(100dvh - 190px);margin:12px auto;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;cursor:pointer;border:2px solid rgba(255,255,255,.15);transition:background .15s,box-shadow .15s;touch-action:manipulation}
+.rx-idle{background:linear-gradient(160deg,#16255a,#2a1457)}
+.rx-wait{background:linear-gradient(160deg,#6b0f24,#ff2d55);animation:rxPulse 1.2s infinite}
+.rx-go{background:linear-gradient(160deg,#00a152,#00e676);box-shadow:0 0 80px rgba(0,230,118,.7);color:#04210f}
+.rx-early{background:linear-gradient(160deg,#5b3a00,#ff9800)}
+.rx-icon{font-size:clamp(64px,18vw,120px)}.rx-go .rx-icon{animation:rxRing .25s infinite alternate}
+.rx-title{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(1.5rem,6vw,2.8rem)}
+.rx-sub{font-size:clamp(.95rem,3.5vw,1.2rem);opacity:.85;max-width:30ch}
+@keyframes rxPulse{50%{filter:brightness(1.25)}}@keyframes rxRing{from{transform:rotate(-14deg)}to{transform:rotate(14deg) scale(1.08)}}
+/* Major Rush */
+.rush-wrap{width:min(94vw,640px);margin:8px auto;display:flex;flex-direction:column;gap:16px}
+.rush-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.rush-bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00e676,#ffd700,#ff2d55)}
+.rush-term{padding:28px 16px;text-align:center;border-radius:22px;background:var(--card);border:1px solid var(--card-b);font-family:Orbitron,sans-serif;font-weight:700;font-size:clamp(1.3rem,6vw,2.2rem)}
+.rush-q{text-align:center;opacity:.7;font-size:.95rem}
+.rush-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rush-opt{min-height:64px;border-radius:16px;border:1px solid var(--card-b);background:var(--card);color:#fff;font:600 clamp(.85rem,3.4vw,1rem) Inter,sans-serif;padding:10px;cursor:pointer;transition:transform .15s,background .15s}
+.rush-opt:active{transform:scale(.96)}.rush-opt.ok{background:#00a152}.rush-opt.bad{background:#c2183a}
+@media(max-width:380px){.rush-opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rx-wait,.rx-go .rx-icon{animation:none}}
+.qnav{position:fixed;top:6px;left:0;right:0;z-index:60;height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;background:rgba(5,10,24,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--card-b)}
+.qnav button{background:var(--card);border:1px solid var(--card-b);color:#fff;border-radius:12px;padding:9px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.qn-t{font-family:Orbitron,sans-serif;font-weight:700;font-size:clamp(.75rem,3.4vw,1rem);letter-spacing:1px}
+#profile,#quiz,#results{padding-top:76px}.res-score-box,.quiz-back{display:none!important}.opt-btn{height:auto;text-align:start}
+</style>
+<style>.ufe-quiz-otp{padding:16px;margin:12px 0;background:#101b37;border:1px solid #556da5;border-radius:14px;text-align:left}.ufe-quiz-otp label{display:block;margin:8px 0}.ufe-quiz-otp input{width:100%;border-radius:8px;padding:12px;font-size:16px}.ufe-quiz-otp .btn-start{margin-top:12px}.quiz-ufe-brand{width:min(285px,80%);height:auto;object-fit:contain;display:block;margin:0 auto 16px;padding:8px 18px;background:radial-gradient(ellipse at center,rgba(245,248,255,.95) 0%,rgba(240,245,255,.87) 48%,rgba(240,245,255,0) 79%);border:0;box-shadow:none}</style><style>/* ===== v3: navbar, layout & footer ===== */
+.navbar{padding:10px 28px;gap:16px}
+.nav-links{gap:6px}
+.nav-links .nav-text-link{display:inline-flex!important;align-items:center;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;color:rgba(255,255,255,.78);white-space:nowrap}
+.nav-links .nav-text-link:hover{color:#fff;background:rgba(255,255,255,.09)}
+.nav-links .nav-text-link::after{display:none}
+.lang-wrap{margin-inline-start:6px}
+.mob-btn,.nav-cta{display:none!important}
+@media(max-width:600px){.navbar{padding:8px 10px;gap:6px}.nav-logo-text{display:none}.ufe-quiz-logo{width:42px;height:42px}.nav-links{gap:2px}.nav-links .nav-text-link{padding:8px 10px;font-size:13px}.lang-wrap{margin-inline-start:2px}}
+/* hero: centered, compact */
+.hero{min-height:auto;justify-content:center;text-align:center;padding:140px 24px 72px}
+.hero-content{width:100%;min-width:0;max-width:860px;margin-inline:auto}
+.hero-desc{margin-inline:auto;max-width:640px}
+.hero-btns{justify-content:center}
+.hero-stats{max-width:720px;margin:44px auto 0;text-align:center}
+.hero-deco{display:none}
+/* sections share one width */
+.welcome-sec{padding:64px 24px}
+.welcome-inner,.prog-hdr{max-width:1120px}
+.prog-sec{padding:64px 24px 72px}
+.prog-hdr{text-align:center;margin-bottom:36px}
+.prog-grid{max-width:1120px;display:flex!important;flex-wrap:wrap;justify-content:center;gap:18px}
+.prog-grid .pcard{flex:0 1 calc(25% - 14px);min-width:230px;display:flex;flex-direction:column}
+.pc-l{margin-top:auto}
+.home-ft{display:none}
+/* other screens: no forced full-height gap before footer */
+.screen:not(#home){min-height:calc(100dvh - 220px)}
+#arcade{justify-content:center;padding:90px 20px 40px}
+.arcade-header{margin-bottom:34px}
+.arcade-grid{max-width:1000px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.arcade-card{padding:32px 20px}.ac-name{font-size:15px}.ac-desc{font-size:12.5px}
+
+.uf2{position:relative;margin-top:56px;background:linear-gradient(180deg,#050a18 0,#040a1c 40%);color:rgba(255,255,255,.72);font-family:'Inter',system-ui,sans-serif;font-size:14px}
+.uf2::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#3358c7 0 33.3%,#fff 33.3% 66.6%,#e30613 66.6%)}
+.uf2-glow{position:absolute;inset:4px 0 auto 0;height:180px;background:radial-gradient(600px 160px at 15% 0,rgba(51,88,199,.28),transparent 70%),radial-gradient(500px 140px at 90% 0,rgba(227,6,19,.16),transparent 70%);pointer-events:none}
+.uf2-w{position:relative;width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.uf2-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px;padding:52px 0 34px}
+.uf2-brand a.lg{display:inline-flex;align-items:center;gap:12px;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.uf2-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.uf2-brand p{margin-top:14px;line-height:1.7;max-width:34ch;color:rgba(255,255,255,.6)}
+.uf2-ig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:13px;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);box-shadow:0 10px 26px rgba(238,42,123,.28);transition:.2s}
+.uf2-ig:hover{transform:translateY(-2px)}
+.uf2-ig svg{width:18px;height:18px}
+.uf2 h4{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;font-weight:700}
+body.rtl .uf2 h4{letter-spacing:0}
+.uf2 ul{list-style:none;display:grid;gap:11px;padding:0}
+.uf2 ul a{color:rgba(255,255,255,.68);text-decoration:none;transition:.2s;display:inline-block}
+.uf2 ul a:hover{color:#fff;transform:translateX(4px)}
+body.rtl .uf2 ul a:hover{transform:translateX(-4px)}
+.uf2-ct{display:grid;gap:10px;margin-top:6px}
+.uf2-ct a,.uf2-ct span{color:rgba(255,255,255,.68);text-decoration:none;line-height:1.5}
+.uf2-ct a:hover{color:#fff}
+.uf2-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 26px;margin-bottom:6px;border-radius:20px;background:linear-gradient(135deg,rgba(51,88,199,.32),rgba(227,6,19,.16));border:1px solid rgba(255,255,255,.1)}
+.uf2-cta b{color:#fff;font-size:17px}
+.uf2-cta a{background:#e30613;color:#fff;font-weight:600;padding:12px 24px;border-radius:999px;text-decoration:none;box-shadow:0 12px 26px rgba(227,6,19,.3)}
+.uf2-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:20px 0 calc(24px + env(safe-area-inset-bottom,0));margin-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:rgba(255,255,255,.5)}
+@media(max-width:900px){.uf2-top{grid-template-columns:1fr 1fr}.uf2-brand{grid-column:1/-1}}
+@media(max-width:560px){.uf2-top{grid-template-columns:1fr;text-align:center;justify-items:center}.uf2-brand p{margin-inline:auto}.uf2-cta{justify-content:center;text-align:center}.uf2-bot{justify-content:center;text-align:center}}
+
+/* stacking: keep sections above the fixed background layer */
+#home>section,#home>.home-ft{position:relative;z-index:1}
+/* game screens: back button pinned, HUD centered */
+.game-back,.arcade-back{position:fixed!important;top:56px;left:20px;right:auto;z-index:1001}
+body.rtl .game-back,body.rtl .arcade-back{right:20px;left:auto}
+.game-top{justify-content:center}
+.game-top>div:empty{display:none}
+@media(max-width:600px){.game-back,.arcade-back{top:50px;left:12px}body.rtl .game-back,body.rtl .arcade-back{right:12px;left:auto}.game-screen{padding-top:100px}}
+</style><link rel="stylesheet" href="/js/ufe-production.css"><script src="config.js"></script>
+</head>
+
+<body>
+    <div class="french-bar"></div>
+    <div class="bg-layer"></div>
+    <canvas id="fx"></canvas>
+
+    <div id="home" class="screen active">
+        <nav class="navbar" id="navbar"><a href="index.html" class="nav-logo"><img class="ufe-quiz-logo"
+                    src="../visuals/UFE_Logo_Transparent.png" alt="UFE Logo"><span class="nav-logo-text">UFE
+                    Pathfinder</span></a>
+            <div class="nav-links"><a href="#" class="nav-text-link" data-k="navQuiz" onclick="navTo(event,'quiz')">Quiz</a><a href="#" class="nav-text-link" data-k="navGames" onclick="navTo(event,'games')">Games</a><a href="#programs" class="nav-text-link" data-k="navProg" onclick="navTo(event,'programs')">Programs</a>
+                <div class="lang-wrap" id="nav-lw"><button class="lang-btn" id="nav-lb" onclick="tglNav()"><span
+                            id="nav-lf">🇺🇸</span><span id="nav-ll">English</span><span class="arr">▼</span></button>
+                    <div class="lang-dd" id="nav-ld">
+                        <div class="lang-dd-title" id="nav-dt">Language</div><button class="lang-opt active"
+                            data-lang="en" onclick="chLang('en')"><span class="lf">🇺🇸</span>
+                            <div>
+                                <div class="ln">English</div>
+                                <div class="ls">English</div>
+                            </div><span class="lc">✓</span>
+                        </button><button class="lang-opt" data-lang="ar" onclick="chLang('ar')"><span
+                                class="lf">🇸🇦</span>
+                            <div>
+                                <div class="ln">العربية</div>
+                                <div class="ls">Arabic</div>
+                            </div><span class="lc">✓</span>
+                        </button><button class="lang-opt" data-lang="fr" onclick="chLang('fr')"><span
+                                class="lf">🇫🇷</span>
+                            <div>
+                                <div class="ln">Français</div>
+                                <div class="ls">French</div>
+                            </div><span class="lc">✓</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <div class="hero-badge"><span class="hero-badge-dot"></span><span id="h-badge">Career Discovery
+                        Quiz</span></div>
+                <h1 class="hero-title" id="h-title">Find Your<br><span id="h-acc">Perfect Path</span></h1>
+                <p class="hero-desc" id="h-desc">Uncover your ideal academic path with our career compass. Answer
+                    curated questions and discover which major aligns with your passions.</p>
+                <div class="hero-btns"><button class="btn-gp" data-k="heroStart" onclick="goProfile()">Start Quiz →</button><button class="btn-go" data-k="heroGames" onclick="goArcade()">🎮 Games</button></div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="hs-n">11</div>
+                        <div class="hs-l" id="hs1">Majors</div>
+                    </div>
+                    <div>
+                        <div class="hs-n">10<span data-k="unitQ">Q</span></div>
+                        <div class="hs-l" id="hs2">Questions</div>
+                    </div>
+                    <div>
+                        <div class="hs-n">4<span>🎮</span></div>
+                        <div class="hs-l" id="hs3">Mini Games</div>
+                    </div>
+                    <div>
+                        <div class="hs-n">3<span data-k="unitLang">lang</span></div>
+                        <div class="hs-l" id="hs4">Languages</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-deco"></div>
+        </section>
+        <section class="welcome-sec" id="welcome">
+            <div class="welcome-inner">
+                <div>
+                    <div class="stag" id="w-tag" data-k="wTag">Welcome</div>
+                    <h2 class="stitle" id="w-title">Find Your Perfect Major</h2>
+                    <p class="stext" id="w-text">Our assessment analyzes your preferences across multiple dimensions to
+                        match you with the academic path where you'll thrive.</p>
+                </div>
+                <div>
+                    <div class="wf-item">
+                        <div class="wf-ic" style="background:rgba(51,88,199,.12)">🎯</div>
+                        <div>
+                            <div class="wf-t" id="wf1t">Precision Matching</div>
+                            <div class="wf-d" id="wf1d">Algorithm scores your answers across 11 majors.</div>
+                        </div>
+                    </div>
+                    <div class="wf-item">
+                        <div class="wf-ic" style="background:rgba(255,45,85,.12)">🌍</div>
+                        <div>
+                            <div class="wf-t" id="wf2t">Multilingual Support</div>
+                            <div class="wf-d" id="wf2d">English, Arabic, or French with RTL support.</div>
+                        </div>
+                    </div>
+                    <div class="wf-item">
+                        <div class="wf-ic" style="background:rgba(255,255,255,.06)">📊</div>
+                        <div>
+                            <div class="wf-t" id="wf3t">Detailed Results</div>
+                            <div class="wf-d" id="wf3d">Ranked breakdown with match percentages.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="prog-sec" id="programs">
+            <div class="prog-hdr">
+                <div>
+                    <div class="stag" id="p-tag" data-k="pTag">Our Programs</div>
+                    <h2 class="stitle" id="p-title">Explore Top Majors</h2>
+                </div>
+            </div>
+            <div class="prog-grid" id="p-grid"></div>
+        </section>
+        <div class="home-ft" id="h-ft">© 2026 Pathfinder — Career Compass</div>
+    </div>
+
+    <div id="profile" class="screen"><div class="qnav"><button class="qn-back" onclick="goHome()">← Back</button><span class="qn-t">UFE Pathfinder</span><button class="qn-home" onclick="goHome()">🏠 Home</button></div>
+        <div class="profile-card" style="position:relative"><button class="lang-qbtn" id="q-lb" onclick="tglQL()"><span
+                    id="q-lf">🇺🇸</span><span id="q-ll">EN</span><span class="arr">▼</span></button>
+            <div class="lang-qdd" id="q-ld"><button class="lq-opt active" data-lang="en" onclick="chLang('en')"><span
+                        class="lqf">🇺🇸</span> English <span class="lqc">✓</span></button><button class="lq-opt"
+                    data-lang="ar" onclick="chLang('ar')"><span class="lqf">🇸🇦</span> العربية <span
+                        class="lqc">✓</span></button><button class="lq-opt" data-lang="fr" onclick="chLang('fr')"><span
+                        class="lqf">🇫🇷</span> Français <span class="lqc">✓</span></button></div>
+            <img class="quiz-ufe-brand" src="../visuals/UFE_Logo_Transparent.png" alt="Université Française d’Égypte logo"><div class="profile-icon">🧭</div>
+            <div class="profile-title" id="pr-title">Create Your Profile</div>
+            <div class="profile-sub" id="pr-sub">Let's begin your career discovery</div>
+            <div class="fg"><label id="lb-n">Full Name <span>*</span></label><input type="text" id="uName"
+                    placeholder="Enter your name"></div>
+            <div class="fg"><label id="lb-s">School Name <span>*</span></label><input type="text" id="uSchool"></div><div class="fg"><label id="lb-p">Phone Number <span>*</span></label><input type="tel" id="uPhone" inputmode="tel" autocomplete="tel"></div>
+            <div class="fg"><label id="lb-e">Email Address <span>*</span></label><input type="email" id="uEmail" inputmode="email" autocomplete="email" maxlength="160"></div>
+            <div class="fg"><label id="lb-a">Home Area <span>*</span></label><input type="text" id="uArea" list="areaList" autocomplete="address-level2" maxlength="100"><datalist id="areaList"><option value="Nasr City"><option value="Madinaty"><option value="New Cairo"><option value="El Shorouk"><option value="Heliopolis"><option value="Maadi"><option value="Rehab City"><option value="Obour City"><option value="Sheikh Zayed"><option value="6th of October"><option value="Mohandessin"><option value="Dokki"><option value="Giza"><option value="Downtown Cairo"><option value="Alexandria"></datalist></div>
+<button class="btn-start" id="btn-go" onclick="startQuiz()">Start
+                Adventure →</button>
+        </div>
+    </div>
+
+    <div id="quiz" class="screen"><div class="qnav"><button class="qn-back" onclick="quizBack()">← Back</button><span class="qn-t">UFE Pathfinder</span><button class="qn-home" onclick="goHome()">🏠 Home</button></div><div class="quiz-body"><div class="q-meta"><span class="q-count" id="q-count"></span></div><div class="dots" id="dots"></div><div class="q-card"><div class="q-text" id="q-text"></div></div><div class="opts" id="opts"></div></div></div>
+
+    <div id="arcade" class="screen"><button class="arcade-back" onclick="goHome()">←</button>
+        <div class="arcade-header">
+            <div class="arcade-emoji">🎮</div>
+            <div class="arcade-title" data-k="arcT">GAMES</div>
+            <div class="arcade-sub" data-k="arcS">Play mini-games and train your brain</div>
+        </div>
+        <div class="arcade-grid">
+            <div class="arcade-card" style="--ac-glow:rgba(168,85,247,.12);--ac-border:rgba(168,85,247,.25)"
+                onclick="startMemory()">
+                <div class="ac-icon">🃏</div>
+                <div class="ac-name" data-k="memN">Memory Match</div>
+                <div class="ac-desc" data-k="memD">Flip cards and find matching career icons</div>
+                <div class="ac-best" id="mem-best">Best: --</div>
+            </div>
+            <div class="arcade-card" style="--ac-glow:rgba(6,182,212,.12);--ac-border:rgba(6,182,212,.25)"
+                onclick="startScramble()">
+                <div class="ac-icon">🔤</div>
+                <div class="ac-name" data-k="scrN">Word Scramble</div>
+                <div class="ac-desc" data-k="scrD">Unscramble career-related words</div>
+                <div class="ac-best" id="scr-best">Best: --</div>
+            </div>
+            <div class="arcade-card" style="--ac-glow:rgba(255,45,85,.12);--ac-border:rgba(255,45,85,.25)"
+                onclick="startTap()">
+                <div class="ac-icon">🔔</div>
+                <div class="ac-name" data-k="bellN">Reaction Bell</div>
+                <div class="ac-desc" data-k="bellD">Wait for the bell, then tap as fast as you can</div>
+                <div class="ac-best" id="tap-best">Best: --</div>
+            </div>
+            <div class="arcade-card" style="--ac-glow:rgba(0,230,118,.12);--ac-border:rgba(0,230,118,.25)"
+                onclick="startRush()">
+                <div class="ac-icon">🎯</div>
+                <div class="ac-name" data-k="rushN">Major Rush</div>
+                <div class="ac-desc" data-k="rushD">Match each skill or tool to its major — fast!</div>
+                <div class="ac-best" id="clr-best">Best: --</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="g-memory" class="screen game-screen"><button class="game-back" onclick="goArcade()">←</button>
+        <div class="game-top">
+            <div></div>
+            <div class="game-hud-c">
+                <div class="gh-item">
+                    <div class="gh-val" id="mem-moves">0</div>
+                    <div class="gh-lbl" data-k="moves">Moves</div>
+                </div>
+                <div class="gh-item">
+                    <div class="gh-val" id="mem-pairs">0/8</div>
+                    <div class="gh-lbl" data-k="pairs">Pairs</div>
+                </div>
+                <div class="gh-item">
+                    <div class="gh-val" id="mem-time">0s</div>
+                    <div class="gh-lbl" data-k="time">Time</div>
+                </div>
+            </div>
+        </div>
+        <div class="mem-grid" id="mem-grid"></div>
+    </div>
+
+    <div id="g-scramble" class="screen game-screen"><button class="game-back" onclick="goArcade()">←</button>
+        <div class="game-top">
+            <div></div>
+            <div class="game-hud-c">
+                <div class="gh-item">
+                    <div class="gh-val" id="scr-score">0</div>
+                    <div class="gh-lbl" data-k="score">Score</div>
+                </div>
+                <div class="gh-item">
+                    <div class="gh-val" id="scr-round">1/10</div>
+                    <div class="gh-lbl" data-k="round">Round</div>
+                </div>
+                <div class="gh-item">
+                    <div class="gh-val" id="scr-time">0s</div>
+                    <div class="gh-lbl" data-k="time">Time</div>
+                </div>
+            </div>
+        </div>
+        <div class="scramble-hint" id="scr-hint"></div>
+        <div class="scramble-word" id="scr-word"></div>
+        <div class="scramble-letters" id="scr-letters"></div>
+        <div class="scramble-input-row"><input class="scramble-input" id="scr-input" placeholder="???" maxlength="15"
+                autocomplete="off"><button class="scramble-submit" data-k="go" onclick="checkScramble()">GO</button></div><button class="scramble-skip" data-k="skip" onclick="skipScramble()">Skip Word →</button>
+    </div>
+
+    <div id="g-tap" class="screen game-screen"><button class="game-back" onclick="clearTimeout(rxTimer);goArcade()">←</button><div class="game-top"><div></div><div class="game-hud-c"><div class="gh-item"><div class="gh-val" id="rx-round">1/3</div><div class="gh-lbl" data-k="round">Round</div></div><div class="gh-item"><div class="gh-val" id="rx-last">--</div><div class="gh-lbl" data-k="last">Last (ms)</div></div><div class="gh-item"><div class="gh-val" id="rx-avg">--</div><div class="gh-lbl" data-k="avg">Avg (ms)</div></div></div></div><div class="rx-area rx-idle" id="tap-area"><div class="rx-icon" id="rx-icon">🔔</div><div class="rx-title" id="tap-text"></div><div class="rx-sub" id="rx-sub"></div></div></div>
+
+    <div id="g-rush" class="screen game-screen"><button class="game-back" onclick="clearInterval(rInt);goArcade()">←</button><div class="game-top"><div></div><div class="game-hud-c"><div class="gh-item"><div class="gh-val" id="rush-score">0</div><div class="gh-lbl" data-k="score">Score</div></div><div class="gh-item"><div class="gh-val" id="rush-round">1/12</div><div class="gh-lbl" data-k="round">Round</div></div><div class="gh-item"><div class="gh-val" id="rush-streak">0</div><div class="gh-lbl" data-k="streak">🔥 Streak</div></div></div></div><div class="rush-wrap"><div class="rush-bar"><i id="rush-bar"></i></div><div class="rush-q" data-k="rushQ">Which major does this belong to?</div><div class="rush-term" id="rush-term"></div><div class="rush-opts" id="rush-opts"></div></div></div>
+
+    <div id="results" class="screen"><div class="qnav"><button class="qn-back" onclick="goHome()">← Back</button><span class="qn-t">UFE Pathfinder</span><button class="qn-home" onclick="goHome()">🏠 Home</button></div>
+        <div class="res-card">
+            <div class="res-header">
+                <div class="res-emoji">🎉</div>
+                <div class="res-title" id="r-title">Your Results!</div>
+                <div class="res-sub"><span id="r-gj">Great job,</span> <span class="res-name" id="r-name">User</span>!
+                </div>
+            </div>
+            <div class="res-score-box">
+                <div class="rsb-item">
+                    <div class="stars" id="r-stars"></div>
+                    <div class="rsb-lbl">Rating</div>
+                </div>
+                <div class="rsb-item">
+                    <div class="rsb-val" id="r-score">0</div>
+                    <div class="rsb-lbl">Score</div>
+                </div>
+                <div class="rsb-item">
+                    <div class="rsb-val" id="r-combo">x0</div>
+                    <div class="rsb-lbl">Max Combo</div>
+                </div>
+                <div class="rsb-item">
+                    <div class="rsb-val" id="r-time">0s</div>
+                    <div class="rsb-lbl">Avg. Time</div>
+                </div>
+            </div>
+            <div id="r-list"></div>
+            <div class="res-actions"><button class="btn-retake" id="r-retake" onclick="location.reload()">Play
+                    Again</button><button class="btn-share" id="r-share" onclick="goArcade()">🎮 Arcade</button></div>
+        </div>
+    </div>
+
+    <div class="game-over" id="go-modal">
+        <div class="go-card">
+            <div class="go-emoji" id="go-emoji">🏆</div>
+            <div class="go-title" id="go-title">Game Over</div>
+            <div class="go-sub" id="go-sub">Amazing performance!</div>
+            <div class="go-stats">
+                <div class="rsb-item">
+                    <div class="go-s-val" id="go-s1">0</div>
+                    <div class="go-s-lbl" id="go-l1">Score</div>
+                </div>
+                <div class="rsb-item">
+                    <div class="go-s-val" id="go-s2">0</div>
+                    <div class="go-s-lbl" id="go-l2">Best</div>
+                </div>
+            </div>
+            <div class="go-btns"><button class="go-btn go-btn-primary" data-k="playAgain" onclick="replayGame()">Play Again</button><button class="go-btn go-btn-secondary" data-k="gamesBtn" onclick="closeGO();goArcade()">Games</button></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><span class="toast-ic" id="toast-ic"></span>
+        <div>
+            <div class="toast-txt" id="toast-txt"></div>
+            <div class="toast-sub" id="toast-sub"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ===== PARTICLES ===== */
+        const cv = document.getElementById('fx'), cx = cv.getContext('2d'); let pts = [];
+        function rsz() { cv.width = innerWidth; cv.height = innerHeight } addEventListener('resize', rsz); rsz();
+        function hr(h, a) { return `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})` }
+        function emit(x, y, col, n, sm = 1, szm = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = (Math.random() * 3 + 1) * sm; pts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, dec: Math.random() * .025 + .015, col, sz: (Math.random() * 3 + 1.5) * szm }) } }
+        function confetti(x, y, n = 50) { const cols = ['#ff2d55', '#3358c7', '#ffd700', '#00e676', '#ff6b35', '#a855f7', '#06b6d4']; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = Math.random() * 7 + 3; pts.push({ x: x + (Math.random() - .5) * 50, y: y + (Math.random() - .5) * 25, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, life: 1, dec: Math.random() * .012 + .006, col: cols[Math.floor(Math.random() * cols.length)], sz: Math.random() * 3.5 + 1.5, grav: .11, rot: Math.random() * 6.28, rv: (Math.random() - .5) * .2 }) } }
+        function animPts() { cx.clearRect(0, 0, cv.width, cv.height); for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; p.x += p.vx; p.y += p.vy; if (p.grav) p.vy += p.grav; if (p.rv) p.rot += p.rv; p.vx *= .97; p.vy *= .97; p.life -= p.dec; if (p.life <= 0) { pts.splice(i, 1); continue } cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.col; if (p.rot !== undefined) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 1.5); cx.restore() } else { cx.shadowColor = p.col; cx.shadowBlur = 5; cx.beginPath(); cx.arc(p.x, p.y, Math.max(.3, p.sz * p.life), 0, 6.28); cx.fill(); cx.shadowBlur = 0 } } cx.globalAlpha = 1; requestAnimationFrame(animPts) } animPts();
+        setInterval(() => { const s = document.querySelector('.screen.active'); if (s && (s.id === 'home' || s.id === 'splash' || s.id === 'arcade')) pts.push({ x: Math.random() * cv.width, y: cv.height + 5, vx: (Math.random() - .5) * .3, vy: -Math.random() * .6 - .15, life: 1, dec: Math.random() * .004 + .003, col: ['#3358c7', '#ff2d55', '#a855f7', '#06b6d4'][Math.floor(Math.random() * 4)], sz: Math.random() * 1.8 + .4 }) }, 150);
+
+        /* ===== AUDIO ===== */
+        let ac = null; function ea() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac }
+        function tone(f, d, t = 'sine', v = .1) { try { const c = ea(), n = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(c.destination); o.start(n); o.stop(n + d) } catch (e) { } }
+        function sfxTap() { tone(800, .04, 'sine', .08) } function sfxSel() { tone(660, .07, 'sine', .12); setTimeout(() => tone(990, .05, 'triangle', .08), 30) } function sfxMatch() { tone(880, .1, 'sine', .12); setTimeout(() => tone(1320, .1, 'sine', .1), 80) } function sfxFail() { tone(200, .15, 'sawtooth', .06) } function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, 'sine', .12), i * 100)) } function sfxCombo(lv) { tone(880 + lv * 100, .08, 'sine', .1); setTimeout(() => tone(1100 + lv * 100, .06, 'triangle', .07), 35) } function sfxPU() { tone(520, .05, 'sine', .08); setTimeout(() => tone(780, .05, 'sine', .08), 40); setTimeout(() => tone(1040, .08, 'sine', .1), 80) } function sfxResult() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, 'sine', .12), i * 100)) } function sfxStar() { tone(1200, .12, 'sine', .08) } function sfxTapS() { tone(600 + Math.random() * 200, .04, 'sine', .06) } function sfxCorrect() { tone(1000, .08, 'sine', .1); setTimeout(() => tone(1400, .06, 'triangle', .08), 50) } function sfxWrong() { tone(150, .2, 'square', .05) } function sfxColorOk() { tone(900, .06, 'sine', .1); setTimeout(() => tone(1200, .06, 'sine', .08), 40) }
+
+        /* ===== STATE ===== */
+        let lang = (['en','ar','fr'].includes(new URLSearchParams(location.search).get('lang'))?new URLSearchParams(location.search).get('lang'):'en'), qIdx = 0, totalQ = 10, scores = {}; const G=id=>document.getElementById(id),LI=()=>({en:0,ar:1,fr:2})[lang];
+const XT={
+en:{navQuiz:"Quiz",navGames:"Games",navProg:"Programs",heroStart:"Start Quiz →",heroGames:"🎮 Games",wTag:"Welcome",pTag:"Our Programs",unitQ:"Q",unitLang:"lang",
+arcT:"GAMES",arcS:"Play mini-games and train your brain",memN:"Memory Match",memD:"Flip cards and find matching career icons",scrN:"Word Scramble",scrD:"Unscramble career-related words",bellN:"Reaction Bell",bellD:"Wait for the bell, then tap as fast as you can",rushN:"Major Rush",rushD:"Match each skill or tool to its major — fast!",
+best:"Best",moves:"Moves",pairs:"Pairs",time:"Time",score:"Score",round:"Round",last:"Last (ms)",avg:"Avg (ms)",streak:"🔥 Streak",skip:"Skip Word →",go:"GO",rushQ:"Which major does this belong to?",pts:"pts",
+memDone:"Memory Complete!",scrDone:"Scramble Done!",rushDone:"Major Rush!",bellTitle:"Reaction Bell",newBest:"NEW BEST!",playAgain:"Play Again",gamesBtn:"Games",average:"Average",averageSub:"ms average",
+rxBegin:"TAP TO BEGIN",rxBeginSub:"Wait for the bell, then tap as fast as you can!",rxWait:"WAIT FOR THE BELL…",rxDont:"Don’t tap yet!",rxNow:"TAP NOW!",rxEarly:"TOO EARLY!",rxRetry:"Tap to retry this round",rxNext:" — tap for the next round",
+r1:"Lightning ⚡",r2:"Super fast!",r3:"Nice reflexes",r4:"Keep practicing",
+f_home:"Home",f_experience:"Experience",f_schedule:"Schedule",f_campus:"Campus 3D",f_quiz:"Quiz",f_register:"Register",title:"Pathfinder | Career Compass",hello:"Hi! Ask me about UFE."},
+ar:{navQuiz:"الاختبار",navGames:"الألعاب",navProg:"البرامج",heroStart:"ابدأ الاختبار ←",heroGames:"🎮 الألعاب",wTag:"مرحبًا",pTag:"برامجنا",unitQ:"س",unitLang:"لغات",
+arcT:"الألعاب",arcS:"العب ألعابًا مصغرة ودرّب عقلك",memN:"تطابق الذاكرة",memD:"اقلب البطاقات وابحث عن أيقونات المهن المتطابقة",scrN:"ترتيب الكلمات",scrD:"رتّب الحروف لتكوين كلمات مرتبطة بالمهن",bellN:"جرس السرعة",bellD:"انتظر الجرس ثم اضغط بأسرع ما يمكن",rushN:"سباق التخصصات",rushD:"اربط كل مهارة أو أداة بتخصصها — بسرعة!",
+best:"الأفضل",moves:"الحركات",pairs:"الأزواج",time:"الوقت",score:"النقاط",round:"الجولة",last:"الأخير (م.ث)",avg:"المتوسط (م.ث)",streak:"🔥 سلسلة",skip:"تخطَّ الكلمة ←",go:"تحقق",rushQ:"إلى أي تخصص ينتمي هذا؟",pts:"نقطة",
+memDone:"اكتملت اللعبة!",scrDone:"انتهت اللعبة!",rushDone:"سباق التخصصات!",bellTitle:"جرس السرعة",newBest:"رقم قياسي جديد!",playAgain:"العب مرة أخرى",gamesBtn:"الألعاب",average:"المتوسط",averageSub:"م.ث كمتوسط",
+rxBegin:"اضغط للبدء",rxBeginSub:"انتظر الجرس ثم اضغط بأسرع ما يمكن!",rxWait:"انتظر الجرس…",rxDont:"لا تضغط بعد!",rxNow:"اضغط الآن!",rxEarly:"مبكر جدًا!",rxRetry:"اضغط لإعادة هذه الجولة",rxNext:" — اضغط للجولة التالية",
+r1:"برق ⚡",r2:"سريع جدًا!",r3:"ردود فعل رائعة",r4:"واصل التدريب",
+f_home:"الرئيسية",f_experience:"التجربة",f_schedule:"الجدول",f_campus:"الحرم الجامعي 3D",f_quiz:"الاختبار",f_register:"التسجيل",title:"باثفايندر | البوصلة المهنية",hello:"مرحبًا! اسألني عن الجامعة الفرنسية في مصر."},
+fr:{navQuiz:"Quiz",navGames:"Jeux",navProg:"Programmes",heroStart:"Commencer le quiz →",heroGames:"🎮 Jeux",wTag:"Bienvenue",pTag:"Nos Programmes",unitQ:"Q",unitLang:"lang",
+arcT:"JEUX",arcS:"Jouez à des mini-jeux et entraînez votre cerveau",memN:"Memory",memD:"Retournez les cartes et trouvez les icônes de métiers identiques",scrN:"Mots Mélangés",scrD:"Remettez en ordre des mots liés aux carrières",bellN:"Cloche Réflexe",bellD:"Attendez la cloche puis touchez le plus vite possible",rushN:"Course aux Filières",rushD:"Associez chaque compétence ou outil à sa filière — vite !",
+best:"Record",moves:"Coups",pairs:"Paires",time:"Temps",score:"Score",round:"Manche",last:"Dernier (ms)",avg:"Moy. (ms)",streak:"🔥 Série",skip:"Passer le mot →",go:"OK",rushQ:"À quelle filière cela appartient-il ?",pts:"pts",
+memDone:"Memory terminé !",scrDone:"Terminé !",rushDone:"Course aux Filières !",bellTitle:"Cloche Réflexe",newBest:"NOUVEAU RECORD !",playAgain:"Rejouer",gamesBtn:"Jeux",average:"Moyenne",averageSub:"ms de moyenne",
+rxBegin:"TOUCHEZ POUR COMMENCER",rxBeginSub:"Attendez la cloche, puis touchez le plus vite possible !",rxWait:"ATTENDEZ LA CLOCHE…",rxDont:"Ne touchez pas encore !",rxNow:"TOUCHEZ !",rxEarly:"TROP TÔT !",rxRetry:"Touchez pour réessayer cette manche",rxNext:" — touchez pour la manche suivante",
+r1:"Éclair ⚡",r2:"Ultra rapide !",r3:"Beaux réflexes",r4:"Continuez à vous entraîner",
+f_home:"Accueil",f_experience:"Expérience",f_schedule:"Programme",f_campus:"Campus 3D",f_quiz:"Quiz",f_register:"S’inscrire",title:"Pathfinder | Boussole Carrière",hello:"Bonjour ! Posez une question sur l’UFE."}};
+const X=k=>XT[lang][k];
+const SCR={
+en:[{w:"HOSPITALITY",h:"Welcoming and serving guests"},{w:"MARKETING",h:"Promoting products and brands"},{w:"ARCHITECT",h:"Designs buildings and spaces"},{w:"ANALYTICS",h:"Finding insights in data"},{w:"CYBERSECURITY",h:"Protecting systems from attacks"},{w:"ROBOTICS",h:"Machines that sense and act"},{w:"ECONOMICS",h:"Study of markets and money"},{w:"TRANSLATION",h:"Turning text into another language"},{w:"MECHATRONICS",h:"Mechanics meets electronics"},{w:"URBAN",h:"Related to cities"},{w:"MANAGEMENT",h:"Leading teams and operations"},{w:"EMBEDDED",h:"Computers hidden inside devices"},{w:"DIGITAL",h:"Online and technology based"},{w:"ALGORITHM",h:"A step-by-step recipe for problems"},{w:"NETWORK",h:"Connected systems"}],
+fr:[{w:"HOTELLERIE",h:"Accueillir et servir les clients"},{w:"MARKETING",h:"Promouvoir produits et marques"},{w:"ARCHITECTE",h:"Conçoit des bâtiments et des espaces"},{w:"ANALYSE",h:"Trouver des idées dans les données"},{w:"CYBERSECURITE",h:"Protéger les systèmes des attaques"},{w:"ROBOTIQUE",h:"Des machines qui perçoivent et agissent"},{w:"ECONOMIE",h:"Étude des marchés et de l’argent"},{w:"TRADUCTION",h:"Transformer un texte dans une autre langue"},{w:"MECATRONIQUE",h:"Quand la mécanique rencontre l’électronique"},{w:"URBANISME",h:"Lié à l’aménagement des villes"},{w:"GESTION",h:"Diriger des équipes et des opérations"},{w:"EMBARQUE",h:"Des ordinateurs cachés dans les appareils"},{w:"NUMERIQUE",h:"En ligne et basé sur la technologie"},{w:"ALGORITHME",h:"Une recette pas à pas pour résoudre un problème"},{w:"RESEAU",h:"Systèmes connectés"}],
+ar:[{w:"ضيافة",h:"استقبال الضيوف وخدمتهم"},{w:"تسويق",h:"الترويج للمنتجات والعلامات"},{w:"عمارة",h:"تصميم المباني والمساحات"},{w:"تحليل",h:"استخراج الأفكار من البيانات"},{w:"حماية",h:"تأمين الأنظمة من الهجمات"},{w:"روبوتات",h:"آلات تستشعر وتتحرك"},{w:"اقتصاد",h:"دراسة الأسواق والمال"},{w:"ترجمة",h:"نقل النص إلى لغة أخرى"},{w:"ميكاترونيكس",h:"حيث تلتقي الميكانيكا بالإلكترونيات"},{w:"عمران",h:"يتعلق بالمدن"},{w:"ادارة",h:"قيادة الفرق والعمليات"},{w:"برمجة",h:"كتابة التعليمات للحاسوب"},{w:"رقمي",h:"قائم على الإنترنت والتقنية"},{w:"خوارزمية",h:"وصفة خطوة بخطوة لحل المشكلات"},{w:"شبكة",h:"أنظمة متصلة ببعضها"}]};
+const RUSH_AR=["الترجمة الفورية","الترجمة","لوحات المتابعة","قرارات مبنية على البيانات","تحسين محركات البحث","إعلانات التواصل الاجتماعي","الاقتصاد الكلي","استراتيجية الشركات","إدارة عمليات الفنادق","تنظيم الفعاليات","المخططات المعمارية","تصميم المباني ثلاثي الأبعاد","التروس والمحركات","الديناميكا الحرارية","تخطيط المدن","المرور والبنية التحتية","تعلم الآلة","الشبكات العصبية","الاختراق الأخلاقي","أمن الشبكات","المتحكمات الدقيقة","حساسات الروبوت"];
+const RUSH_FR=["Interprétation","Traduction","Tableaux de bord","Décisions basées sur les données","SEO","Publicité sur les réseaux sociaux","Macroéconomie","Stratégie d’entreprise","Exploitation hôtelière","Organisation d’événements","Plans d’étage","Conception 3D de bâtiments","Engrenages et moteurs","Thermodynamique","Urbanisme","Circulation et infrastructures","Apprentissage automatique","Réseaux de neurones","Hacking éthique","Sécurité réseau","Microcontrôleurs","Capteurs de robots"];
+function applyUI(){document.documentElement.lang=lang;document.title=X('title');
+ document.querySelectorAll('[data-k]').forEach(e=>{e.textContent=X(e.dataset.k)});
+ document.querySelectorAll('.t[data-en]').forEach(e=>{const v=e.getAttribute('data-'+lang);if(v)e.textContent=v.trim()});
+ document.querySelectorAll('[data-i18n]').forEach(e=>{const v=XT[lang]['f_'+e.dataset.i18n];if(v)e.textContent=v});
+ try{const f=document.querySelector('#qchat-msgs .qbot');if(f&&document.querySelectorAll('#qchat-msgs > div').length===1)f.textContent=X('hello')}catch(e){}
+ updateBests()}
+
+const MAJ=[
+{k:'AFL',f:0,ic:'🗣️',n:['Applied Foreign Languages','اللغات الأجنبية التطبيقية','Langues Étrangères Appliquées'],d:['Master languages for global careers.','أتقن اللغات لمسارات مهنية عالمية.','Maîtrisez les langues pour une carrière internationale.']},
+{k:'BIDA',f:1,ic:'📈',n:['Business Informatics and Data Analytics','المعلوماتية الإدارية وتحليل البيانات','Informatique de Gestion et Analyse de Données'],d:['Turn business data into smart decisions.','حوّل بيانات الأعمال إلى قرارات ذكية.','Transformez les données en décisions intelligentes.']},
+{k:'DM',f:1,ic:'📱',n:['Digital Marketing','التسويق الرقمي','Marketing Digital'],d:['Craft campaigns and build digital brands.','ابتكر حملات وابنِ علامات رقمية.','Créez des campagnes et des marques digitales.']},
+{k:'EM',f:1,ic:'💼',n:['Economics and Management, Major Management','الاقتصاد والإدارة – تخصص الإدارة','Économie et Gestion, filière Gestion'],d:['Understand markets and lead organizations.','افهم الأسواق وقُد المؤسسات.','Comprenez les marchés et dirigez des organisations.']},
+{k:'HM',f:1,ic:'🏨',n:['Hospitality Management','إدارة الضيافة','Gestion Hôtelière'],d:['Create unforgettable guest experiences.','اصنع تجارب ضيافة لا تُنسى.','Offrez des expériences d’accueil inoubliables.']},
+{k:'ARCH',f:2,ic:'🏛️',n:['Architectural Engineering','الهندسة المعمارية','Ingénierie Architecturale'],d:['Design buildings and shape spaces.','صمّم المباني وشكّل المساحات.','Concevez des bâtiments et façonnez les espaces.']},
+{k:'MME',f:2,ic:'⚙️',n:['Mechanical and Mechatronics Engineering','الهندسة الميكانيكية والميكاترونيكس','Génie Mécanique et Mécatronique'],d:['Build smart machines and mechanical systems.','ابنِ آلات ذكية وأنظمة ميكانيكية.','Construisez des machines et systèmes mécaniques intelligents.']},
+{k:'URB',f:2,ic:'🏙️',n:['Urban Engineering','الهندسة العمرانية','Ingénierie Urbaine'],d:['Plan greener, smarter cities.','خطّط لمدن أكثر خضرة وذكاءً.','Planifiez des villes plus vertes et intelligentes.']},
+{k:'AIDS',f:2,ic:'🧠',n:['Artificial Intelligence and Data Science Engineering','هندسة الذكاء الاصطناعي وعلوم البيانات','Ingénierie IA et Science des Données'],d:['Teach machines to learn from data.','علّم الآلات التعلم من البيانات.','Apprenez aux machines à apprendre des données.']},
+{k:'CYB',f:2,ic:'🔐',n:['Cybersecurity and Communications Engineering','هندسة الأمن السيبراني والاتصالات','Ingénierie Cybersécurité et Communications'],d:['Defend networks and secure communications.','احمِ الشبكات وأمّن الاتصالات.','Défendez les réseaux et sécurisez les communications.']},
+{k:'ESR',f:2,ic:'🦾',n:['Embedded Systems and Robotics Engineering','هندسة النظم المدمجة والروبوتات','Ingénierie Systèmes Embarqués et Robotique'],d:['Create smart devices and robots.','ابتكر أجهزة ذكية وروبوتات.','Créez des appareils intelligents et des robots.']}];
+const MAJ_PAGE={AFL:'afl',BIDA:'bida',DM:'dm',EM:'em',HM:'hm',ARCH:'arch',MME:'mme',URB:'urb',AIDS:'aids',CYB:'cyb',ESR:'esr'};
+MAJ.forEach(m=>m.u='majors/'+MAJ_PAGE[m.k]+'.html');
+const majors=MAJ.map(m=>m.k);
+const QZ=[
+['How do you like to spend your free time?','كيف تحب قضاء وقت فراغك؟','Comment aimez-vous passer votre temps libre ?',['Watching foreign films and learning languages','مشاهدة أفلام أجنبية وتعلم اللغات','Regarder des films étrangers et apprendre des langues','AFL'],['Creating content for social media','صناعة محتوى لوسائل التواصل','Créer du contenu pour les réseaux sociaux','DM'],['Tinkering with gadgets and sensors','التجريب على الأجهزة والحساسات','Bricoler des gadgets et des capteurs','ESR'],['Hosting friends and planning get-togethers','استضافة الأصدقاء وتنظيم اللقاءات','Recevoir des amis et organiser des sorties','HM']],
+['Which workplace excites you most?','أي بيئة عمل تحمسك أكثر؟','Quel environnement de travail vous attire le plus ?',['A data analytics team with live dashboards','فريق تحليل بيانات بلوحات متابعة حية','Une équipe d’analyse de données avec tableaux de bord','BIDA'],['A design studio full of models and sketches','استوديو تصميم مليء بالنماذج والرسومات','Un studio de design rempli de maquettes et de croquis','ARCH'],['A security operations center','مركز عمليات أمنية','Un centre d’opérations de sécurité','CYB'],['A company boardroom making big decisions','غرفة اجتماعات شركة تتخذ قرارات كبرى','Une salle de conseil qui prend de grandes décisions','EM']],
+['Which project would you take on?','أي مشروع ستختار تنفيذه؟','Quel projet choisiriez-vous ?',['Redesign a city’s traffic and public spaces','إعادة تصميم المرور والمساحات العامة بمدينة','Repenser la circulation et les espaces publics d’une ville','URB'],['Train a model that predicts the future','تدريب نموذج يتنبأ بالمستقبل','Entraîner un modèle qui prédit l’avenir','AIDS'],['Build a machine with moving parts','بناء آلة بأجزاء متحركة','Construire une machine avec des pièces mobiles','MME'],['Run a hotel or a big event','إدارة فندق أو حدث كبير','Diriger un hôtel ou un grand événement','HM']],
+['Your favorite school subject?','مادتك المفضلة في المدرسة؟','Votre matière préférée à l’école ?',['Languages and literature','اللغات والأدب','Langues et littérature','AFL'],['Economics and business studies','الاقتصاد ودراسات الأعمال','Économie et gestion','EM'],['Physics and mechanics','الفيزياء والميكانيكا','Physique et mécanique','MME'],['Math and statistics','الرياضيات والإحصاء','Mathématiques et statistiques','AIDS']],
+['Which tool would you love to use daily?','أي أداة تحب استخدامها يوميًا؟','Quel outil aimeriez-vous utiliser au quotidien ?',['Social media and ad analytics','وسائل التواصل وتحليلات الإعلانات','Réseaux sociaux et analyse publicitaire','DM'],['Network and security tools','أدوات الشبكات والأمن','Outils réseau et de sécurité','CYB'],['AutoCAD and Revit','أوتوكاد وريفيت','AutoCAD et Revit','ARCH'],['Excel and Power BI','إكسل وباور بي آي','Excel et Power BI','BIDA']],
+['Pick a weekend challenge','اختر تحديًا لعطلة نهاية الأسبوع','Choisissez un défi pour le week-end',['Program a small robot','برمجة روبوت صغير','Programmer un petit robot','ESR'],['Map and improve your neighborhood','رسم خريطة لحيّك وتحسينه','Cartographier et améliorer votre quartier','URB'],['Launch a brand page from scratch','إطلاق صفحة علامة تجارية من الصفر','Lancer une page de marque de zéro','DM'],['Solve a hacking puzzle (CTF)','حل لغز اختراق (CTF)','Résoudre une énigme de hacking (CTF)','CYB']],
+['In a team, you are usually the one who…','في الفريق، أنت عادةً من…','En équipe, vous êtes plutôt celui qui…',['Leads and makes decisions','يقود ويتخذ القرارات','dirige et prend les décisions','EM'],['Welcomes everyone and takes care of people','يرحب بالجميع ويهتم بالناس','accueille tout le monde et prend soin des autres','HM'],['Communicates and translates between people','يتواصل ويترجم بين الناس','communique et traduit entre les gens','AFL'],['Digs into numbers to find insights','يغوص في الأرقام لاستخراج الأفكار','creuse les chiffres pour trouver des idées','BIDA']],
+['What do you enjoy watching or reading?','ماذا تحب أن تشاهد أو تقرأ؟','Que aimez-vous regarder ou lire ?',['Architecture and design documentaries','وثائقيات العمارة والتصميم','Documentaires d’architecture et de design','ARCH'],['News about AI breakthroughs','أخبار طفرات الذكاء الاصطناعي','Actualités sur les avancées de l’IA','AIDS'],['How engines and vehicles work','كيف تعمل المحركات والمركبات','Comment fonctionnent moteurs et véhicules','MME'],['Viral campaigns and brand stories','الحملات الفيروسية وقصص العلامات','Campagnes virales et histoires de marques','DM']],
+['What kind of impact do you want to make?','أي نوع من التأثير تريد أن تحدثه؟','Quel impact voulez-vous avoir ?',['Make cities greener and better to live in','جعل المدن أكثر خضرة وأفضل للعيش','Rendre les villes plus vertes et agréables','URB'],['Protect people from online threats','حماية الناس من التهديدات الإلكترونية','Protéger les gens des menaces en ligne','CYB'],['Give guests unforgettable experiences','منح الضيوف تجارب لا تُنسى','Offrir des expériences inoubliables','HM'],['Build smart devices that help people','بناء أجهزة ذكية تساعد الناس','Créer des appareils intelligents utiles','ESR']],
+['Your dream career?','وظيفة أحلامك؟','Votre carrière de rêve ?',['Diplomat or interpreter abroad','دبلوماسي أو مترجم في الخارج','Diplomate ou interprète à l’étranger','AFL'],['Founder or manager of a company','مؤسس شركة أو مدير','Fondateur ou dirigeant d’entreprise','EM'],['AI or data scientist','عالم ذكاء اصطناعي أو بيانات','Spécialiste en IA ou data science','AIDS'],['Engineer designing the next machines','مهندس يصمم الآلات القادمة','Ingénieur concevant les machines de demain','MME']]];
+
+        let gScore = 0, dScore = 0, combo = 0, maxCombo = 0, comboTimer = null, qTimer = 0, qTimerMax = 20, qTimerInt = null, qStartTime = 0;
+        let puUsed = { skip: false, dbl: false, time: false }, dblActive = false, level = 1, xp = 0, xpNeeded = 200, totalTime = 0, questionTimes = [];
+        let currentGame = null;
+
+        /* ===== BEST SCORES ===== */
+        function getBest(g) { return parseInt(localStorage.getItem('pf_best_' + g)) || 0 }
+        function setBest(g, v) { const c = getBest(g); if (v > c) { localStorage.setItem('pf_best_' + g, v); return true } return false }
+        function updateBests() { const mb = getBest('memory'), sb = getBest('scramble'), tb = getBest('bell'), cb = getBest('color'); document.getElementById('mem-best').textContent = mb ? 'Best: ' + mb + 'pts' : 'Best: --'; document.getElementById('scr-best').textContent = sb ? 'Best: ' + sb + 'pts' : 'Best: --'; document.getElementById('tap-best').textContent = tb ? 'Best: ' + tb : 'Best: --'; document.getElementById('clr-best').textContent = cb ? 'Best: ' + cb : 'Best: --' }
+
+        /* ===== SCREENS ===== */
+        function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0, 0) }
+        function sm(e, id) { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+                        addEventListener('scroll', () => { const nb = document.getElementById('navbar'); if (nb) nb.classList.toggle('scrolled', scrollY > 50) });
+
+        /* Lang */
+        function tglNav() { document.getElementById('nav-lb').classList.toggle('open'); document.getElementById('nav-ld').classList.toggle('show') }
+        function tglQL() { document.getElementById('q-lb').classList.toggle('open'); document.getElementById('q-ld').classList.toggle('show') }
+        document.addEventListener('click', e => { if (!document.getElementById('nav-lw').contains(e.target)) { document.getElementById('nav-lb').classList.remove('open'); document.getElementById('nav-ld').classList.remove('show') } const qw = document.getElementById('q-lb'); if (qw && qw.parentElement && !qw.parentElement.contains(e.target)) { qw.classList.remove('open'); document.getElementById('q-ld').classList.remove('show') } });
+        function chLang(l) { if (lang === l) { tglNav(); tglQL(); return } lang = l; if (l === 'ar') { document.body.dir = 'rtl'; document.body.classList.add('rtl') } else { document.body.dir = 'ltr'; document.body.classList.remove('rtl') } document.querySelectorAll('.lang-opt,.lq-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === l)); const m = { en: { f: '🇺🇸', l: 'English', s: 'EN', dt: 'Language' }, ar: { f: '🇸🇦', l: 'العربية', s: 'AR', dt: 'اللغة' }, fr: { f: '🇫🇷', l: 'Français', s: 'FR', dt: 'Langue' } }[l]; document.getElementById('nav-lf').textContent = m.f; document.getElementById('nav-ll').textContent = m.l; document.getElementById('nav-dt').textContent = m.dt; document.getElementById('q-lf').textContent = m.f; document.getElementById('q-ll').textContent = m.s; document.getElementById('nav-lb').classList.remove('open'); document.getElementById('nav-ld').classList.remove('show'); document.getElementById('q-lb').classList.remove('open'); document.getElementById('q-ld').classList.remove('show'); applyHome(); applyProfileUI(); applyUI(); if (document.getElementById('quiz').classList.contains('active') ) loadQ() }
+        function applyHome() { const h = { en: { badge: 'Career Discovery Quiz', title: 'Find Your<br>', acc: 'Perfect Path', desc: 'Uncover your ideal academic path with our career compass. Answer curated questions and discover which major aligns with your passions.', cta: 'Get Started', s1: 'Majors', s2: 'Questions', s3: 'Mini Games', s4: 'Languages', wT: 'Find Your Perfect Major', wTx: 'Our assessment analyzes your preferences across multiple dimensions to match you with the academic path where you\'ll thrive.', f1: 'Precision Matching', f1d: 'Algorithm scores your answers across 11 majors.', f2: 'Multilingual Support', f2d: 'English, Arabic, or French with RTL support.', f3: 'Detailed Results', f3d: 'Ranked breakdown with match percentages.', pT: 'Explore Top Majors', ft: '© 2026 Pathfinder — Career Compass' }, ar: { badge: 'اختبار اكتشاف المسار المهني', title: 'اعثر على<br>', acc: 'مسارك المثالي', desc: 'اكتشف مسارك الأكاديمي المثالي مع بوصلة المسار المهني.', cta: 'ابدأ الآن', s1: 'تخصصات', s2: 'أسئلة', s3: 'ألعاب مصغرة', s4: 'لغات', wT: 'اعثر على تخصصك المثالي', wTx: 'يقوم تقييمنا بتحليل تفضيلاتك لمطابقتك مع المسار المناسب.', f1: 'مطابقة دقيقة', f1d: 'خوارزميتنا تضع درجات عبر 11 تخصصًا.', f2: 'دعم متعدد اللغات', f2d: 'الإنجليزية أو العربية أو الفرنسية.', f3: 'نتائج مفصلة', f3d: 'تصنيف مع نسب التطابق.', pT: 'استكشف أفضل التخصصات', ft: '© 2026 باثفايندر — البوصلة المهنية' }, fr: { badge: 'Quiz Découverte', title: 'Trouvez Votre<br>', acc: 'Parfait Parcours', desc: 'Découvrez votre parcours académique idéal avec notre boussole de carrière.', cta: 'Commencer', s1: 'Filières', s2: 'Questions', s3: 'Mini-Jeux', s4: 'Langues', wT: 'Trouvez Votre Filière Idéale', wTx: 'Notre évaluation analyse vos préférences pour vous correspondre au parcours idéal.', f1: 'Correspondance Précise', f1d: 'Algorithme note vos réponses parmi 11 filières.', f2: 'Support Multilingue', f2d: 'Anglais, arabe ou français.', f3: 'Résultats Détaillés', f3d: 'Classement avec pourcentages.', pT: 'Explorez les Filières', ft: '© 2026 Pathfinder — Boussole Carrière' } }[lang]; document.getElementById('h-badge').textContent = h.badge; document.getElementById('h-title').innerHTML = h.title + '<span id="h-acc">' + h.acc + '</span>'; document.getElementById('h-desc').textContent = h.desc; document.getElementById('hs1').textContent = h.s1; document.getElementById('hs2').textContent = h.s2; document.getElementById('hs3').textContent = h.s3; document.getElementById('hs4').textContent = h.s4; document.getElementById('w-title').textContent = h.wT; document.getElementById('w-text').textContent = h.wTx; document.getElementById('wf1t').textContent = h.f1; document.getElementById('wf1d').textContent = h.f1d; document.getElementById('wf2t').textContent = h.f2; document.getElementById('wf2d').textContent = h.f2d; document.getElementById('wf3t').textContent = h.f3; document.getElementById('wf3d').textContent = h.f3d; document.getElementById('p-title').textContent = h.pT; document.getElementById('h-ft').textContent = h.ft; renderProgs() }
+                        renderProgs();
+
+        /* ===== NAVIGATE ===== */
+        function navTo(e,t){e.preventDefault();if(t==='quiz')return goProfile();if(t==='games')return goArcade();showScreen('home');setTimeout(()=>{const el=G('programs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+        function goHome() { sfxTap(); showScreen('home') }
+        function goProfile() { sfxTap(); showScreen('profile'); applyProfileUI() }
+        function goArcade() { sfxTap(); updateBests(); showScreen('arcade') }
+        function closeGO() { document.getElementById('go-modal').classList.remove('show') }
+
+        /* ===== TOAST ===== */
+        let toastT = null;
+        function showToast(ic, txt, sub) { clearTimeout(toastT); document.getElementById('toast-ic').textContent = ic; document.getElementById('toast-txt').textContent = txt; document.getElementById('toast-sub').textContent = sub || ''; document.getElementById('toast').classList.add('show'); toastT = setTimeout(() => document.getElementById('toast').classList.remove('show'), 2200) }
+
+        /* ===== QUIZ (10 questions, no timers) ===== */
+const UI={en:{qOf:(n,t)=>`Question ${n} of ${t}`,rT:'Your Results!',gj:'Great job,',retake:'Play Again',share:'🎮 Arcade',best:'BEST MATCH',eN:'Please enter your full name.',eS:'Please enter your school name.',eP:'Please enter a valid phone number.',qEmE:'Please enter a valid email address.',qArE:'Please enter your home area (e.g. Nasr City).',back:'← Back',home:'Home',pT:'Create Your Profile',pS:'Let\'s begin your career discovery',fn:'Full Name',sc:'School Name',ph:'Phone Number',qEm:'Email Address',qAr:'Home Area',qEmP:'name@example.com',qArP:'e.g. Nasr City, Madinaty',np:'Enter your full name',sp:'Your school name',go:'Start Quiz →',m:'match'},
+ar:{qOf:(n,t)=>`السؤال ${n} من ${t}`,rT:'نتيجتك!',gj:'أحسنت،',retake:'العب مرة أخرى',share:'🎮 الألعاب',best:'الأنسب لك',eN:'من فضلك أدخل اسمك الكامل.',eS:'من فضلك أدخل اسم مدرستك.',eP:'من فضلك أدخل رقم هاتف صحيح.',qEmE:'من فضلك أدخل بريدًا إلكترونيًا صحيحًا.',qArE:'من فضلك أدخل منطقة سكنك (مثل مدينة نصر).',back:'→ رجوع',home:'الرئيسية',pT:'أنشئ ملفك الشخصي',pS:'لنبدأ رحلة اكتشاف مسارك',fn:'الاسم الكامل',sc:'اسم المدرسة',ph:'رقم الهاتف',qEm:'البريد الإلكتروني',qAr:'منطقة السكن',qEmP:'name@example.com',qArP:'مثال: مدينة نصر، مدينتي',np:'أدخل اسمك الكامل',sp:'اسم مدرستك',go:'← ابدأ الاختبار',m:'توافق'},
+fr:{qOf:(n,t)=>`Question ${n} sur ${t}`,rT:'Vos résultats !',gj:'Bravo,',retake:'Rejouer',share:'🎮 Arcade',best:'MEILLEUR CHOIX',eN:'Veuillez saisir votre nom complet.',eS:'Veuillez saisir le nom de votre école.',eP:'Veuillez saisir un numéro de téléphone valide.',qEmE:'Veuillez saisir une adresse e-mail valide.',qArE:'Veuillez saisir votre quartier (ex. : Nasr City).',back:'← Retour',home:'Accueil',pT:'Créez Votre Profil',pS:'Commençons votre découverte',fn:'Nom complet',sc:'Nom de l’école',ph:'Numéro de téléphone',qEm:'Adresse e-mail',qAr:'Quartier / zone de résidence',qEmP:'nom@exemple.com',qArP:'ex. : Nasr City, Madinaty',np:'Entrez votre nom complet',sp:'Nom de votre école',go:'Commencer le quiz →',m:'match'}};
+const QT={};['en','ar','fr'].forEach((l,i)=>{QT[l]={mN:{},mI:{},qs:QZ.map(z=>({q:z[i],o:z.slice(3).map(o=>o[i]),t:z.slice(3).map(o=>o[3])}))};MAJ.forEach(m=>{QT[l].mN[m.k]=m.n[i];QT[l].mI[m.k]={ic:m.ic,c:'',d:m.d[i]}})});
+let ans=[];
+function renderProgs(){const e={en:'Explore →',ar:'← استكشف',fr:'Explorer →'}[lang],bg=['rgba(255,215,0,.08)','rgba(51,88,199,.12)','rgba(168,85,247,.1)'];G('p-grid').innerHTML=MAJ.map(m=>`<a class="pcard" href="${m.u}?lang=${lang}"><div class="pc-ic" style="background:${bg[m.f]}">${m.ic}</div><div class="pc-n">${m.n[LI()]}</div><div class="pc-d">${m.d[LI()]}</div><span class="pc-l">${e}</span></a>`).join('')}
+/* ===== Backend sync (Supabase REST) — see backend/README.md ===== */
+let subId=null;
+const BK=()=>{const b=window.UFE_BACKEND;return b&&b.url&&b.anonKey&&!/YOUR_/.test(b.url+b.anonKey)?b:null};
+function bkUuid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+function bkPost(path,body){const b=BK();if(!b)return Promise.reject('no-config');return fetch(b.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:'POST',keepalive:true,headers:Object.assign({'Content-Type':'application/json',apikey:b.anonKey,Prefer:'return=minimal'},/^sb_/.test(b.anonKey)?{}:{Authorization:'Bearer '+b.anonKey}),body:JSON.stringify(body)}).then(r=>{if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status)})}
+function bkQueue(job){try{const q=JSON.parse(localStorage.getItem('ufePendingSync')||'[]');q.push(job);localStorage.setItem('ufePendingSync',JSON.stringify(q.slice(-200)))}catch(e){}}
+function bkSend(job){return bkPost(job.p,job.b).catch(e=>{if(e!=='no-config')bkQueue(job)})}
+async function bkFlush(){if(!BK())return;let q=[];try{q=JSON.parse(localStorage.getItem('ufePendingSync')||'[]');localStorage.removeItem('ufePendingSync')}catch(e){}for(const j of q)await bkSend(j)}
+addEventListener('online',bkFlush);addEventListener('load',()=>setTimeout(bkFlush,1500));
+function applyProfileUI(){const t=UI[lang];G('pr-title').textContent=t.pT;G('pr-sub').textContent=t.pS;G('lb-n').innerHTML=t.fn+' <span>*</span>';G('lb-s').innerHTML=t.sc+' <span>*</span>';G('lb-p').innerHTML=t.ph+' <span>*</span>';G('lb-e').innerHTML=t.qEm+' <span>*</span>';G('lb-a').innerHTML=t.qAr+' <span>*</span>';G('uEmail').placeholder=t.qEmP;G('uArea').placeholder=t.qArP;G('uName').placeholder=t.np;G('uSchool').placeholder=t.sp;G('uPhone').placeholder='01001234567';G('btn-go').textContent=t.go;document.querySelectorAll('.qn-back').forEach(b=>b.textContent=t.back);document.querySelectorAll('.qn-home').forEach(b=>b.textContent='🏠 '+t.home);renderProgs()}
+function startQuiz(){const t=UI[lang],nm=G('uName').value.trim(),sc=G('uSchool').value.trim(),p=G('uPhone').value.trim(),em=G('uEmail').value.trim(),ar=G('uArea').value.trim();
+ if(!nm)return alert(t.eN);if(!sc)return alert(t.eS);if(!/^\+?\d{8,15}$/.test(p.replace(/[\s().-]/g,'')))return alert(t.eP);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return alert(t.qEmE);if(ar.length<2)return alert(t.qArE);
+ subId=bkUuid();bkSend({p:'quiz_submissions',b:{id:subId,name:nm,school:sc,phone:p,email:em,area:ar,language:lang}});
+ ea();ans=[];qIdx=0;G('r-name').textContent=nm;showScreen('quiz');loadQ()}
+function loadQ(){const d=QT[lang].qs[qIdx];G('q-count').textContent=UI[lang].qOf(qIdx+1,totalQ);const dc=G('dots');dc.innerHTML='';for(let i=0;i<totalQ;i++){const x=document.createElement('div');x.className=i<qIdx?'dot done':i===qIdx?'dot now':'dot';dc.appendChild(x)}
+ G('q-text').textContent=d.q;const oc=G('opts');oc.innerHTML='';d.o.forEach((ot,i)=>{const b=document.createElement('button');b.className='opt-btn'+(ans[qIdx]===i?' sel':'');b.innerHTML=`<span class="ol">${'ABCD'[i]}</span>${ot}`;b.onclick=()=>pickAns(i,b);oc.appendChild(b)})}
+function pickAns(i,b){ans[qIdx]=i;sfxSel();document.querySelectorAll('.opt-btn').forEach(x=>x.classList.add('disabled'));b.classList.remove('disabled');b.classList.add('sel');const r=b.getBoundingClientRect();emit(r.left+r.width/2,r.top+r.height/2,'#3358c7',10,.7,.6);setTimeout(()=>{qIdx++;qIdx<totalQ?loadQ():showResults()},280)}
+function quizBack(){sfxTap();if(qIdx>0){qIdx--;loadQ()}else showScreen('profile')}
+function showResults(){sfxResult();showScreen('results');const t=UI[lang],T=QT[lang];G('r-title').textContent=t.rT;G('r-gj').textContent=t.gj;G('r-retake').textContent=t.retake;G('r-share').textContent=t.share;
+ const sc={},cnt={};majors.forEach(m=>{sc[m]=0;cnt[m]=0});QZ.forEach((z,i)=>{z.slice(3).forEach(o=>cnt[o[3]]++);if(ans[i]!=null)sc[z[3+ans[i]][3]]++});
+ const sorted=majors.map(m=>[m,sc[m],Math.round(sc[m]/cnt[m]*100)]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,5);
+ try{const a=JSON.parse(localStorage.getItem('ufeQuizParticipants')||'[]');a.push({name:G('uName').value.trim(),school:G('uSchool').value.trim(),phone:G('uPhone').value.trim(),email:G('uEmail').value.trim(),area:G('uArea').value.trim(),major:MAJ.find(m=>m.k===sorted[0][0]).n[0],language:lang,createdAt:new Date().toISOString()});localStorage.setItem('ufeQuizParticipants',JSON.stringify(a))}catch(e){}
+ try{bkSend({p:'rpc/complete_submission',b:{p_id:subId,p_top_major:sorted[0][0],p_results:sorted.map(([k,v,pc])=>({major:k,name:MAJ.find(m=>m.k===k).n[0],score:v,percent:pc})),p_answers:QZ.map((z,i)=>({q:i+1,answer:ans[i]==null?null:ans[i]+1,major:ans[i]==null?null:z[3+ans[i]][3]}))}})}catch(e){}
+ const list=G('r-list');list.innerHTML='';sorted.forEach(([k,v,p],i)=>{const best=i===0,c=document.createElement('div');c.className='result-card'+(best?' best':'');c.style.animationDelay=i*.18+'s';c.innerHTML=`<div class="rc-icon">${T.mI[k].ic}</div><div class="rc-info"><div class="rc-top"><span class="rc-name">${T.mN[k]}</span>${best?'<span class="rc-badge">'+t.best+'</span>':''}</div><div class="rc-desc">${T.mI[k].d}</div><div class="rc-bar"><div class="rc-fill" style="width:0%"></div></div></div><div class="rc-pct">${p}%</div>`;list.appendChild(c);setTimeout(()=>{c.querySelector('.rc-fill').style.width=p+'%';if(best){confetti(innerWidth/2,innerHeight*.3,40);emit(innerWidth/2,innerHeight*.3,'#ffd700',25,1.8,1)}},i*180+350)})}
+
+/* ===== MINI-GAME 1: MEMORY MATCH ===== */
+        let memCards = [], memFlipped = [], memMatched = 0, memMoves = 0, memLocked = false, memTimerInt = null, memTime = 0;
+        function startMemory() { ea(); sfxTap(); currentGame = 'memory'; memMatched = 0; memMoves = 0; memLocked = false; memTime = 0; memFlipped = []; const icons = MAJ.map(m => m.ic).sort(() => Math.random() - .5).slice(0, 8); const pairs = [...icons, ...icons]; for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[pairs[i], pairs[j]] = [pairs[j], pairs[i]] } memCards = pairs; showScreen('g-memory'); updMemHUD(); clearInterval(memTimerInt); memTimerInt = setInterval(() => { memTime++; document.getElementById('mem-time').textContent = memTime + 's' }, 1000); const grid = document.getElementById('mem-grid'); grid.innerHTML = ''; pairs.forEach((ic, i) => { const card = document.createElement('div'); card.className = 'mem-card'; card.dataset.idx = i; card.innerHTML = `<div class="mem-card-inner"><div class="mem-face mem-back">?</div><div class="mem-face mem-front">${ic}</div></div>`; card.onclick = () => flipMemCard(i, card); grid.appendChild(card) }) }
+        function flipMemCard(idx, card) { if (memLocked || card.classList.contains('flip') || card.classList.contains('matched')) return; sfxTap(); card.classList.add('flip'); memFlipped.push({ idx, card }); if (memFlipped.length === 2) { memLocked = true; memMoves++; updMemHUD(); const [a, b] = memFlipped; if (memCards[a.idx] === memCards[b.idx]) { setTimeout(() => { a.card.classList.add('matched'); b.card.classList.add('matched'); sfxMatch(); memMatched++; updMemHUD(); const r = a.card.getBoundingClientRect(); emit(r.left + r.width / 2, r.top + r.height / 2, '#00e676', 10, .7, .6); memFlipped = []; memLocked = false; if (memMatched === 8) { clearInterval(memTimerInt); const sc = Math.max(100, 1000 - memMoves * 15 - memTime * 5); showGO('🃏', X('memDone'), sc + ' ' + X('pts'), sc, getBest('memory'), replayMemory) } }, 300) } else { setTimeout(() => { a.card.classList.remove('flip'); b.card.classList.remove('flip'); sfxFail(); memFlipped = []; memLocked = false }, 700) } } }
+        function updMemHUD() { document.getElementById('mem-moves').textContent = memMoves; document.getElementById('mem-pairs').textContent = memMatched + '/8' }
+        function replayMemory() { closeGO(); startMemory() }
+
+        /* ===== MINI-GAME 2: WORD SCRAMBLE ===== */
+        const SCR_EN_OLD = [{ w: 'HOSPITALITY', h: 'Welcoming and serving guests' },{ w: 'MARKETING', h: 'Promoting products and brands' },{ w: 'ARCHITECT', h: 'Designs buildings and spaces' },{ w: 'ANALYTICS', h: 'Finding insights in data' },{ w: 'CYBERSECURITY', h: 'Protecting systems from attacks' },{ w: 'ROBOTICS', h: 'Machines that sense and act' },{ w: 'ECONOMICS', h: 'Study of markets and money' },{ w: 'TRANSLATION', h: 'Turning text into another language' },{ w: 'MECHATRONICS', h: 'Mechanics meets electronics' },{ w: 'URBAN', h: 'Related to cities' },{ w: 'MANAGEMENT', h: 'Leading teams and operations' },{ w: 'EMBEDDED', h: 'Computers hidden inside devices' },{ w: 'DIGITAL', h: 'Online and technology based' },{ w: 'ALGORITHM', h: 'A step-by-step recipe for problems' },{ w: 'NETWORK', h: 'Connected systems' }];
+        let scrWords = SCR.en.slice(); let scrIdx = 0, scrScore = 0, scrTime = 0, scrTimerInt = null, scrAnswer = '', scrUsedLetters = new Set(), scrWordStart = 0;
+        function startScramble() { ea(); sfxTap(); currentGame = 'scramble'; scrWords = SCR[lang].slice().sort(() => Math.random() - .5); scrIdx = 0; scrScore = 0; scrTime = 0; scrUsedLetters.clear(); showScreen('g-scramble'); clearInterval(scrTimerInt); scrTimerInt = setInterval(() => { scrTime++; document.getElementById('scr-time').textContent = scrTime + 's' }, 1000); loadScrambleWord() }
+        function loadScrambleWord() { if (scrIdx >= 10) { clearInterval(scrTimerInt); showGO('🔤', X('scrDone'), scrScore + ' ' + X('pts'), scrScore, getBest('scramble'), replayScramble); return } const w = scrWords[scrIdx]; scrAnswer = w.w; scrUsedLetters.clear(); scrWordStart = scrTime; document.getElementById('scr-hint').textContent = w.h; document.getElementById('scr-round').textContent = (scrIdx + 1) + '/10'; document.getElementById('scr-input').value = ''; let letters = w.w.split(''); for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[letters[i], letters[j]] = [letters[j], letters[i]] } if (letters.join('') === w.w && letters.length > 2) [letters[0], letters[1]] = [letters[1], letters[0]]; document.getElementById('scr-word').textContent = letters.join(lang === 'ar' ? '\u200c' : ''); const lc = document.getElementById('scr-letters'); lc.innerHTML = ''; letters.forEach((l, i) => { const btn = document.createElement('div'); btn.className = 'sc-letter'; btn.textContent = l; btn.onclick = () => { if (scrUsedLetters.has(i)) return; sfxTap(); scrUsedLetters.add(i); btn.classList.add('used'); document.getElementById('scr-input').value += l }; lc.appendChild(btn) }); document.getElementById('scr-score').textContent = scrScore }
+        function checkScramble() { const inp = document.getElementById('scr-input').value.toUpperCase().trim(); if (inp === scrAnswer) { sfxCorrect(); const wordTime = scrTime - scrWordStart; scrScore += Math.max(10, 100 - wordTime * 3); document.getElementById('scr-score').textContent = scrScore; const r = document.getElementById('scr-word').getBoundingClientRect(); emit(r.left + r.width / 2, r.top + r.height / 2, '#06b6d4', 12, .7, .7); scrIdx++; setTimeout(loadScrambleWord, 400) } else { sfxWrong(); document.getElementById('scr-input').style.animation = 'shake .3s'; setTimeout(() => document.getElementById('scr-input').style.animation = '', 300) } }
+        function skipScramble() { scrIdx++; sfxFail(); loadScrambleWord() }
+        function replayScramble() { closeGO(); startScramble() }
+        document.addEventListener('keydown', e => { if (document.getElementById('g-scramble').classList.contains('active') && e.key === 'Enter') checkScramble() });
+
+        /* ===== GAME OVER MODAL ===== */
+        function showGO(emoji, title, sub, score, best, replayFn) { sfxWin(); const nb = setBest(currentGame, score); document.getElementById('go-emoji').textContent = emoji; document.getElementById('go-title').textContent = title; document.getElementById('go-sub').textContent = sub + (nb ? ' — ' + X('newBest') : ''); document.getElementById('go-s1').textContent = score; document.getElementById('go-l1').textContent = X('score'); document.getElementById('go-s2').textContent = best || '--'; document.getElementById('go-l2').textContent = X('best'); confetti(innerWidth / 2, innerHeight * .35, 35); document.getElementById('go-modal').classList.add('show'); window._replayFn = replayFn }
+        function replayGame() { closeGO(); if (window._replayFn) window._replayFn() }
+
+        /* ===== INIT ===== */
+/* ===== v2: REACTION BELL + MAJOR RUSH ===== */
+function bell(){try{const c=ea(),n=c.currentTime;[[880,.5],[2430,.25],[4750,.12]].forEach(([f,v])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+1.5);o.connect(g).connect(c.destination);o.start(n);o.stop(n+1.5)})}catch(e){}}
+let rxState='ready',rxT=0,rxTimer=null,rxRounds=[];const RX_N=3;
+function rxSet(cls,ic,t,s){G('tap-area').className='rx-area '+cls;G('rx-icon').textContent=ic;G('tap-text').textContent=t;G('rx-sub').textContent=s||''}
+function rxHud(){const r=rxRounds,a=r.length?Math.round(r.reduce((x,y)=>x+y)/r.length):'--';G('rx-round').textContent=Math.min(r.length+1,RX_N)+'/'+RX_N;G('rx-last').textContent=r.length?r[r.length-1]:'--';G('rx-avg').textContent=a}
+function startTap(){ea();sfxTap();currentGame='bell';rxRounds=[];clearTimeout(rxTimer);showScreen('g-tap');rxState='ready';rxSet('rx-idle','🔔',X('rxBegin'),X('rxBeginSub'));rxHud()}
+function rxWait(){rxState='wait';rxSet('rx-wait','🤫',X('rxWait'),X('rxDont'));rxTimer=setTimeout(()=>{rxState='go';bell();rxT=performance.now();rxSet('rx-go','🔔',X('rxNow'),'')},1500+Math.random()*3500)}
+function rxHit(){
+ if(rxState==='ready'||rxState==='between'||rxState==='early')return rxWait();
+ if(rxState==='wait'){clearTimeout(rxTimer);sfxWrong();rxState='early';return rxSet('rx-early','⚠️',X('rxEarly'),X('rxRetry'))}
+ if(rxState!=='go')return;
+ const ms=Math.round(performance.now()-rxT);rxRounds.push(ms);sfxCorrect();rxHud();
+ if(rxRounds.length<RX_N){rxState='between';return rxSet('rx-idle','⚡',ms+' ms',rxRate(ms)+X('rxNext'))}
+ rxState='done';const avg=Math.round(rxRounds.reduce((a,b)=>a+b)/RX_N),pts=Math.max(1,1000-avg);
+ rxSet('rx-idle','🏆',avg+' ms',rxRate(avg));
+ showGO('🔔',X('bellTitle'),avg+' '+X('averageSub')+' — '+rxRate(avg),pts,getBest('bell'),startTap);
+ G('go-s1').textContent=avg+' ms';G('go-l1').textContent=X('average');G('go-s2').textContent=(1000-getBest('bell'))+' ms';G('go-l2').textContent=X('best')}
+function rxRate(ms){return ms<200?X('r1'):ms<280?X('r2'):ms<380?X('r3'):X('r4')}
+G('tap-area').addEventListener('pointerdown',e=>{e.preventDefault();rxHit()});
+
+const RUSH=[["Interpreting","AFL"],["Translation","AFL"],["Dashboards","BIDA"],["Data-driven decisions","BIDA"],["SEO","DM"],["Social media ads","DM"],["Macroeconomics","EM"],["Company strategy","EM"],["Hotel operations","HM"],["Event planning","HM"],["Floor plans","ARCH"],["3D building design","ARCH"],["Gears & engines","MME"],["Thermodynamics","MME"],["City planning","URB"],["Traffic & infrastructure","URB"],["Machine learning","AIDS"],["Neural networks","AIDS"],["Ethical hacking","CYB"],["Network security","CYB"],["Microcontrollers","ESR"],["Robot sensors","ESR"]];
+RUSH.forEach((r,i)=>{r[2]=RUSH_AR[i];r[3]=RUSH_FR[i]});
+let rq=[],ri=0,rScore=0,rStreak=0,rLeft=6,rInt=null,rLock=false;
+function startRush(){ea();sfxTap();currentGame='rush';rq=RUSH.slice().sort(()=>Math.random()-.5).slice(0,12);ri=0;rScore=0;rStreak=0;showScreen('g-rush');rushNext()}
+function rushNext(){
+ if(ri>=rq.length)return showGO('🎯',X('rushDone'),rScore+' '+X('pts'),rScore,getBest('rush'),startRush);
+ rLock=false;rLeft=6;const[term,maj]=rq[ri],t=QT[lang];
+ G('rush-term').textContent=rq[ri][{en:0,ar:2,fr:3}[lang]];G('rush-round').textContent=(ri+1)+'/'+rq.length;G('rush-score').textContent=rScore;G('rush-streak').textContent=rStreak;
+ const opts=[maj,...majors.filter(m=>m!==maj).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5),box=G('rush-opts');box.innerHTML='';
+ opts.forEach(m=>{const b=document.createElement('button');b.className='rush-opt';b.dataset.m=m;b.textContent=t.mI[m].ic+' '+t.mN[m];b.onclick=()=>rushPick(m,b);box.appendChild(b)});
+ clearInterval(rInt);rInt=setInterval(()=>{rLeft-=.1;G('rush-bar').style.width=Math.max(0,rLeft/6*100)+'%';if(rLeft<=0)rushPick(null,null)},100)}
+function rushPick(m,b){
+ if(rLock)return;rLock=true;clearInterval(rInt);const right=rq[ri][1];
+ if(m===right){rStreak++;rScore+=100+Math.round(rLeft*10)+Math.min(rStreak,5)*10;sfxCorrect();b.classList.add('ok');const r=b.getBoundingClientRect();emit(r.left+r.width/2,r.top+r.height/2,'#00e676',12,.8,.7)}
+ else{rStreak=0;sfxWrong();b&&b.classList.add('bad');document.querySelector('.rush-opt[data-m="'+right+'"]').classList.add('ok')}
+ G('rush-score').textContent=rScore;G('rush-streak').textContent=rStreak;ri++;setTimeout(rushNext,750)}
+function updateBests(){const f=(id,k,fn)=>{const v=getBest(k);G(id).textContent=v?X('best')+': '+fn(v):X('best')+': --'};f('mem-best','memory',v=>v+' '+X('pts'));f('scr-best','scramble',v=>v+' '+X('pts'));f('tap-best','bell',v=>(1000-v)+' ms');f('clr-best','rush',v=>v+' '+X('pts'))}
+updateBests();
+
+
+        applyHome(); updateBests();
+        if(location.hash==='#quiz'){try{goProfile()}catch(e){showScreen('profile')}}
+        if(location.hash==='#programs')setTimeout(()=>{const el=G('programs');if(el)el.scrollIntoView({behavior:'smooth'})},400);
+    </script>
+
+    <footer class="uf2" id="foot">
+    <div class="uf2-glow"></div><div class="uf2-w">
+      <div class="uf2-top">
+        <div class="uf2-brand"><a class="lg" href="index.html"><img src="../visuals/UFE_Logo_Transparent.png" alt="UFE" onerror="this.style.display='none'"><span>UFE 2026</span></a>
+          <p><span class="t" data-en="Université Française d’Égypte • Discover, explore, and register with clarity." data-ar="الجامعة الفرنسية في مصر • اكتشف، استكشف، وسجل بوضوح." data-fr="Université Française d’Égypte • Découvrir, explorer et s’inscrire clairement.">Université Française d’Égypte • Discover, explore, and register with clarity.</span></p>
+          <a class="uf2-ig" href="https://www.instagram.com/universitefrancaisedegypte?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg><span class="t" data-en="Follow us" data-ar="تابعنا" data-fr="Suivez-nous">Follow us</span></a></div>
+        <div><h4><span class="t" data-en="Explore" data-ar="استكشف" data-fr="Explorer">Explore</span></h4><ul>
+          <li><a href="index.html"><span class="t" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</span></a></li>
+          <li><a href="#" onclick="navTo(event,'quiz')"><span class="t" data-en="Career Quiz" data-ar="اختبار المسار المهني" data-fr="Quiz carrière">Career Quiz</span></a></li>
+          <li><a href="#programs" onclick="navTo(event,'programs')"><span class="t" data-en="Programs" data-ar="البرامج" data-fr="Programmes">Programs</span></a></li></ul></div>
+        <div><h4><span class="t" data-en="Discover" data-ar="تعرّف علينا" data-fr="Découvrir">Discover</span></h4><ul>
+          <li><a href="about.html"><span class="t" data-en="About UFE" data-ar="عن UFE" data-fr="À propos">About UFE</span></a></li>
+          <li><a href="partners.html"><span class="t" data-en="Partners" data-ar="الشركاء" data-fr="Partenaires">Partners</span></a></li>
+          <li><a href="contact.html"><span class="t" data-en="Contact" data-ar="اتصل بنا" data-fr="Contact">Contact</span></a></li></ul></div>
+        <div><h4><span class="t" data-en="Admissions" data-ar="القبول" data-fr="Admissions">Admissions</span></h4><div class="uf2-ct">
+          <a href="https://ufe.edu.eg/application-redirection/" target="_blank" rel="noopener noreferrer"><span class="t" data-en="Register" data-ar="سجّل الآن" data-fr="S’inscrire">Register</span></a>
+          <a href="mailto:admission@ufe.edu.eg">admission@ufe.edu.eg</a><a href="tel:17054">17054</a><span><span class="t" data-en="37 Ismailia Desert Road, Al Shorouk City, Cairo 11837" data-ar="37 طريق الإسماعيلية الصحراوي، مدينة الشروق، القاهرة 11837" data-fr="37 route Caire-Ismaïlia, Ville de Chorouk, Le Caire 11837">37 Ismailia Desert Road, Al Shorouk City, Cairo 11837</span></span></div></div>
+      </div>
+      <div class="uf2-cta"><b><span class="t" data-en="Register" data-ar="سجّل الآن" data-fr="S’inscrire">Register</span> →</b><a href="https://ufe.edu.eg/application-redirection/" target="_blank" rel="noopener noreferrer"><span class="t" data-en="Register" data-ar="سجّل الآن" data-fr="S’inscrire">Register</span></a></div>
+      <div class="uf2-bot"><span><span class="t" data-en="© 2026 Université Française d’Égypte" data-ar="© 2026 الجامعة الفرنسية في مصر" data-fr="© 2026 Université Française d’Égypte">© 2026 Université Française d’Égypte</span></span><span>UFE • Pathfinder</span></div>
+    </div>
+  </footer>
+
+    <div id="qchat" class="qchat"><button class="qchat-launch">💬</button>
+        <div class="qchat-panel">
+            <div class="qchat-head"><strong id="qchat-title">UFE Assistant</strong><button id="qchat-close">×</button>
+            </div>
+            <div id="qchat-msgs" class="qchat-msgs">
+                <div class="qbot">Hi! Ask me about UFE.</div>
+            </div>
+            <form id="qchat-form"><input id="qchat-input" placeholder="Ask about UFE..."><button>Send</button>
+            </form>
+        </div>
+    </div>
+    <style>
+        .qchat {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 20000
+        }
+
+        .qchat-launch {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: #e30613;
+            color: #fff;
+            font-size: 26px;
+            box-shadow: 0 20px 45px rgba(227, 6, 19, .35)
+        }
+
+        .qchat-panel {
+            position: absolute;
+            right: 0;
+            bottom: 82px;
+            width: min(360px, calc(100vw - 34px));
+            height: 500px;
+            background: #061025;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 22px;
+            display: none;
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45)
+        }
+
+        .qchat.open .qchat-panel {
+            display: flex;
+            flex-direction: column
+        }
+
+        .qchat-head {
+            display: flex;
+            justify-content: space-between;
+            background: #001247;
+            color: #fff;
+            padding: 14px
+        }
+
+        .qchat-msgs {
+            flex: 1;
+            overflow: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .qbot,
+        .quser {
+            padding: 10px 12px;
+            border-radius: 14px;
+            max-width: 85%;
+            font-size: 13px
+        }
+
+        .qbot {
+            background: rgba(255, 255, 255, .08);
+            align-self: flex-start
+        }
+
+        .quser {
+            background: #0c5ba8;
+            color: #fff;
+            align-self: flex-end
+        }
+
+        #qchat-form {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        #qchat-input {
+            flex: 1;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .05);
+            color: #fff;
+            padding: 10px
+        }
+
+        #qchat-form button {
+            border-radius: 999px;
+            background: #e30613;
+            color: #fff;
+            padding: 0 14px;
+            border: 0
+        }
+    </style>
+    <script>const CHAT_ENDPOINT = window.UFE_CHAT_ENDPOINT || ""; if (!CHAT_ENDPOINT) document.getElementById("qchat").style.display = "none"; function qct() { return lang === "ar" ? { title: "مساعد UFE", hello: "مرحبًا! اسألني عن الجامعة الفرنسية في مصر.", ph: "اسأل عن الجامعة الفرنسية في مصر...", send: "إرسال" } : lang === "fr" ? { title: "Assistant UFE", hello: "Bonjour ! Posez une question sur l’UFE.", ph: "Question sur l’UFE...", send: "Envoyer" } : { title: "UFE Assistant", hello: "Hi! Ask me about UFE.", ph: "Ask about UFE...", send: "Send" } } function qcu() { const c = qct(); document.getElementById("qchat-title").textContent = c.title; document.getElementById("qchat-input").placeholder = c.ph; document.querySelector("#qchat-form button").textContent = c.send } document.querySelector(".qchat-launch").onclick = () => { document.getElementById("qchat").classList.toggle("open"); qcu() }; document.getElementById("qchat-close").onclick = () => document.getElementById("qchat").classList.remove("open"); function qadd(cls, txt) { const d = document.createElement("div"); d.className = cls; d.textContent = txt; document.getElementById("qchat-msgs").appendChild(d); d.scrollIntoView(); return d } document.getElementById("qchat-form").onsubmit = async e => { e.preventDefault(); const inp = document.getElementById("qchat-input"), msg = inp.value.trim(); if (!msg) return; inp.value = ""; qadd("quser", msg); const out = qadd("qbot", "..."); try { const ln = lang === "ar" ? "Arabic" : lang === "fr" ? "French" : "English"; const r = await fetch(CHAT_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `Answer only in ${ln}. You are UFE 2026 assistant. Be concise. Question: ${msg}` }] }] }) }); const j = await r.json(); out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || qct().hello } catch (err) { out.textContent = qct().hello } }; setInterval(qcu, 1000)</script>
+<script>
+(function(){
+ function track(type){try{const key='ufeInteractions';const rows=JSON.parse(localStorage.getItem(key)||'[]');rows.push({type,page:location.pathname,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(rows.slice(-4000)));}catch(e){console.warn('Tracking unavailable',e);}}
+ track('page_view');document.addEventListener('click',e=>{if(e.target.closest('a,button,.opt-btn,.mem-card'))track('click');});
+})();
+</script><script defer src="/js/ufe-production.js"></script></body>
+
+</html>

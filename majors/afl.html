@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Applied Foreign Languages | UFE Pathfinder</title>
+<meta name="description" content="Master languages for global careers.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a18;--card:rgba(255,255,255,.05);--cb:rgba(255,255,255,.09);--txt:rgba(255,255,255,.72);--mut:rgba(255,255,255,.45);--acc:#3358c7;--accg:rgba(51,88,199,.35);--red:#e30613}
+:root[data-f="0"]{--acc:#ffd700;--accg:rgba(255,215,0,.28)}
+:root[data-f="1"]{--acc:#5b82ff;--accg:rgba(51,88,199,.4)}
+:root[data-f="2"]{--acc:#a855f7;--accg:rgba(168,85,247,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:#fff;line-height:1.65;min-height:100vh;
+ background-image:radial-gradient(900px 500px at 85% -5%,var(--accg),transparent 60%),radial-gradient(700px 400px at -5% 30%,rgba(255,45,85,.08),transparent 60%);background-repeat:no-repeat}
+body.rtl{direction:rtl}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.bar{position:sticky;top:0;z-index:50;background:rgba(5,10,24,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--cb);padding-top:env(safe-area-inset-top,0)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;background:var(--card);border:1px solid var(--cb);transition:.2s}
+.back:hover{border-color:var(--acc);box-shadow:0 0 18px var(--accg)}
+body.rtl .back .ar{transform:scaleX(-1)}
+.langs{display:flex;gap:4px;background:var(--card);border:1px solid var(--cb);border-radius:999px;padding:4px}
+.langs button{border:0;background:transparent;color:var(--mut);font:600 12px 'Inter',sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer}
+.langs button.on{background:var(--acc);color:#050a18}
+.hero{padding:64px 0 36px;text-align:center}
+.fac{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--acc);border:1px solid var(--acc);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+body.rtl .fac{letter-spacing:0}
+.hero-row{display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center}
+.hic{flex:none;width:92px;height:92px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:var(--card);border:1px solid var(--cb);box-shadow:0 0 40px var(--accg)}
+h1{font-family:'Orbitron','Inter',sans-serif;font-weight:700;font-size:clamp(26px,4.6vw,48px);line-height:1.15;letter-spacing:.01em}
+body.rtl h1,body.rtl h2{font-family:'Inter',sans-serif}
+.tag{margin:12px auto 0;max-width:62ch;font-size:clamp(16px,2vw,20px);color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;justify-content:center}
+.chip{background:var(--card);border:1px solid var(--cb);border-radius:999px;padding:8px 16px;font-size:13.5px;color:var(--txt)}
+.chip b{color:#fff}
+section{padding:34px 0}
+h2{font-family:'Orbitron','Inter',sans-serif;font-size:clamp(18px,2.4vw,24px);font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:5px;height:24px;border-radius:3px;background:var(--acc);box-shadow:0 0 14px var(--accg)}
+.panel{background:var(--card);border:1px solid var(--cb);border-radius:22px;padding:28px}
+.panel p{color:var(--txt);font-size:16.5px;max-width:78ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.fact{background:var(--card);border:1px solid var(--cb);border-radius:18px;padding:18px 20px}
+.fact small{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+body.rtl .fact small{letter-spacing:0}
+.fact div{font-weight:600;font-size:16px}
+.why{list-style:none;display:grid;gap:12px}
+.why li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:16px 20px;color:var(--txt)}
+.why li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--acc);color:#050a18;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tags span{padding:10px 18px;border-radius:14px;background:linear-gradient(135deg,var(--accg),rgba(255,255,255,.04));border:1px solid var(--cb);font-weight:500;font-size:14.5px}
+.after{margin-top:18px;color:var(--txt);background:var(--card);border:1px dashed var(--cb);border-radius:16px;padding:16px 20px}
+.after b{color:var(--acc)}
+details{background:var(--card);border:1px solid var(--cb);border-radius:16px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:var(--acc);transition:.2s}
+details[open] summary::after{content:"–"}
+details[open]{border-color:var(--acc)}
+details ul{list-style:none;padding:2px 20px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 22px}
+details li{color:var(--txt);font-size:14.5px;padding-inline-start:16px;position:relative}
+details li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.note{color:var(--mut);font-size:13px;margin-bottom:14px}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--accg),rgba(227,6,19,.15));border:1px solid var(--cb);border-radius:24px;padding:30px}
+.cta h3{font-size:22px;margin-bottom:4px}.cta p{color:var(--txt)}
+.cta .ct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:13px 26px;border-radius:999px;box-shadow:0 14px 30px rgba(227,6,19,.3);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--cb);box-shadow:none}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.others a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:500;transition:.2s}
+.others a:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 10px 26px var(--accg)}
+.others a span{font-size:24px}
+footer{margin-top:40px;border-top:1px solid var(--cb);background:#040a1c;color:var(--mut);font-size:13.5px;padding:26px 0 calc(26px + env(safe-area-inset-bottom,0))}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pn a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--cb);border-radius:16px;padding:14px 18px;transition:.2s}
+.pn a:hover{border-color:var(--acc);box-shadow:0 10px 26px var(--accg)}
+.pn small{color:var(--mut);font-size:12px}.pn .nx{text-align:end}
+.fab{display:none}
+@media(max-width:720px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0))}
+ .bar{position:sticky;top:10px;margin:10px 12px 0;border:1px solid var(--cb);border-radius:999px;background:rgba(10,18,40,.78);box-shadow:0 12px 36px rgba(0,0,0,.45)}
+ .bar .wrap{width:calc(100% - 20px);height:56px}
+ .back{padding:8px 12px;font-size:13px}
+ .hero{padding-top:36px}
+ .panel{padding:20px}.cta{padding:22px;justify-content:center;text-align:center}.cta .ct{justify-content:center}
+ .pn{grid-template-columns:1fr}
+ .fab{display:flex;position:fixed;z-index:60;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0));gap:8px;padding:8px;border-radius:999px;background:rgba(10,18,40,.88);backdrop-filter:blur(14px);border:1px solid var(--cb);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+ .fab a{flex:1;text-align:center;font-weight:600;font-size:13.5px;padding:12px 8px;border-radius:999px;background:var(--card);border:1px solid var(--cb)}
+ .fab a.p{background:var(--red);border-color:var(--red)}
+ .fab a.b{background:var(--acc);color:#050a18;border-color:var(--acc)}
+}
+
+.uf2{position:relative;margin-top:56px;background:linear-gradient(180deg,#050a18 0,#040a1c 40%);color:rgba(255,255,255,.72);font-family:'Inter',system-ui,sans-serif;font-size:14px}
+.uf2::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#3358c7 0 33.3%,#fff 33.3% 66.6%,#e30613 66.6%)}
+.uf2-glow{position:absolute;inset:4px 0 auto 0;height:180px;background:radial-gradient(600px 160px at 15% 0,rgba(51,88,199,.28),transparent 70%),radial-gradient(500px 140px at 90% 0,rgba(227,6,19,.16),transparent 70%);pointer-events:none}
+.uf2-w{position:relative;width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.uf2-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px;padding:52px 0 34px}
+.uf2-brand a.lg{display:inline-flex;align-items:center;gap:12px;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.uf2-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.uf2-brand p{margin-top:14px;line-height:1.7;max-width:34ch;color:rgba(255,255,255,.6)}
+.uf2-ig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:13px;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);box-shadow:0 10px 26px rgba(238,42,123,.28);transition:.2s}
+.uf2-ig:hover{transform:translateY(-2px)}
+.uf2-ig svg{width:18px;height:18px}
+.uf2 h4{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;font-weight:700}
+body.rtl .uf2 h4{letter-spacing:0}
+.uf2 ul{list-style:none;display:grid;gap:11px;padding:0}
+.uf2 ul a{color:rgba(255,255,255,.68);text-decoration:none;transition:.2s;display:inline-block}
+.uf2 ul a:hover{color:#fff;transform:translateX(4px)}
+body.rtl .uf2 ul a:hover{transform:translateX(-4px)}
+.uf2-ct{display:grid;gap:10px;margin-top:6px}
+.uf2-ct a,.uf2-ct span{color:rgba(255,255,255,.68);text-decoration:none;line-height:1.5}
+.uf2-ct a:hover{color:#fff}
+.uf2-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 26px;margin-bottom:6px;border-radius:20px;background:linear-gradient(135deg,rgba(51,88,199,.32),rgba(227,6,19,.16));border:1px solid rgba(255,255,255,.1)}
+.uf2-cta b{color:#fff;font-size:17px}
+.uf2-cta a{background:#e30613;color:#fff;font-weight:600;padding:12px 24px;border-radius:999px;text-decoration:none;box-shadow:0 12px 26px rgba(227,6,19,.3)}
+.uf2-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:20px 0 calc(24px + env(safe-area-inset-bottom,0));margin-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:rgba(255,255,255,.5)}
+@media(max-width:900px){.uf2-top{grid-template-columns:1fr 1fr}.uf2-brand{grid-column:1/-1}}
+@media(max-width:560px){.uf2-top{grid-template-columns:1fr;text-align:center;justify-items:center}.uf2-brand p{margin-inline:auto}.uf2-cta{justify-content:center;text-align:center}.uf2-bot{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a id="back" class="back" href="../index.html">← Pathfinder</a>
+<div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">عربي</button><button data-l="fr">FR</button></div></div></header>
+<div class="wrap"><div class="hero" id="hero"></div><main id="main"></main></div>
+<nav class="fab" id="fab"></nav>
+<footer class="uf2" id="foot"></footer>
+<script>
+const UF_F={"tagline": {"en": "Université Française d’Égypte • Discover, explore, and register with clarity.", "ar": "الجامعة الفرنسية في مصر • اكتشف، استكشف، وسجل بوضوح.", "fr": "Université Française d’Égypte • Découvrir, explorer et s’inscrire clairement."}, "explore": {"en": "Explore", "ar": "استكشف", "fr": "Explorer"}, "discover": {"en": "Discover", "ar": "تعرّف علينا", "fr": "Découvrir"}, "apply": {"en": "Apply", "ar": "التقديم", "fr": "Candidater"}, "home": {"en": "Home", "ar": "الرئيسية", "fr": "Accueil"}, "quiz": {"en": "Career Quiz", "ar": "اختبار المسار المهني", "fr": "Quiz carrière"}, "programs": {"en": "Programs", "ar": "البرامج", "fr": "Programmes"}, "about": {"en": "About UFE", "ar": "عن UFE", "fr": "À propos"}, "partners": {"en": "Partners", "ar": "الشركاء", "fr": "Partenaires"}, "contact": {"en": "Contact", "ar": "اتصل بنا", "fr": "Contact"}, "register": {"en": "Register", "ar": "سجّل الآن", "fr": "S’inscrire"}, "admission": {"en": "Admissions", "ar": "القبول", "fr": "Admissions"}, "follow": {"en": "Follow us", "ar": "تابعنا", "fr": "Suivez-nous"}, "rights": {"en": "© 2026 Université Française d’Égypte", "ar": "© 2026 الجامعة الفرنسية في مصر", "fr": "© 2026 Université Française d’Égypte"}, "addr": {"en": "37 Ismailia Desert Road, Al Shorouk City, Cairo 11837", "ar": "37 طريق الإسماعيلية الصحراوي، مدينة الشروق، القاهرة 11837", "fr": "37 route Caire-Ismaïlia, Ville de Chorouk, Le Caire 11837"}}, UF_APPLY="https://ufe.edu.eg/application-redirection/", UF_IG="https://www.instagram.com/universitefrancaisedegypte?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==", UF_SVG="<svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.1\" fill=\"currentColor\"/></svg>";
+function uf2Footer(lang,P,H){
+ const f=k=>UF_F[k][lang];
+ return `<div class="uf2-glow"></div><div class="uf2-w">
+ <div class="uf2-top">
+  <div class="uf2-brand"><a class="lg" href="${P}index.html?lang=${lang}"><img src="${H}visuals/UFE_Logo_Transparent.png" alt="UFE" onerror="this.style.display='none'"><span>UFE 2026</span></a>
+   <p>${f('tagline')}</p>
+   <a class="uf2-ig" href="${UF_IG}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${UF_SVG}<span>${f('follow')}</span></a></div>
+  <div><h4>${f('explore')}</h4><ul><li><a href="${P}index.html?lang=${lang}">${f('home')}</a></li><li><a href="${P}index.html?lang=${lang}#quiz">${f('quiz')}</a></li><li><a href="${P}index.html?lang=${lang}#programs">${f('programs')}</a></li></ul></div>
+  <div><h4>${f('discover')}</h4><ul><li><a href="${P}about.html">${f('about')}</a></li><li><a href="${P}partners.html">${f('partners')}</a></li><li><a href="${P}contact.html">${f('contact')}</a></li></ul></div>
+  <div><h4>${f('admission')}</h4><div class="uf2-ct"><a href="${UF_APPLY}" target="_blank" rel="noopener noreferrer">${f('register')}</a><a href="mailto:admission@ufe.edu.eg">admission@ufe.edu.eg</a><a href="tel:17054">17054</a><span>${f('addr')}</span></div></div>
+ </div>
+ <div class="uf2-cta"><b>${f('register')} →</b><a href="${UF_APPLY}" target="_blank" rel="noopener noreferrer">${f('register')}</a></div>
+ <div class="uf2-bot"><span>${f('rights')}</span><span>UFE • Pathfinder</span></div></div>`;
+}
+
+const UI={"back": {"en": "Pathfinder", "ar": "المرشد المهني", "fr": "Pathfinder"}, "overview": {"en": "Overview", "ar": "نظرة عامة", "fr": "Aperçu"}, "facts": {"en": "Program at a glance", "ar": "البرنامج بإيجاز", "fr": "Le programme en bref"}, "why": {"en": "Why study this major?", "ar": "لماذا تدرس هذا التخصص؟", "fr": "Pourquoi choisir cette filière ?"}, "careers": {"en": "Possible career paths", "ar": "المسارات المهنية المحتملة", "fr": "Débouchés possibles"}, "path": {"en": "After graduation", "ar": "بعد التخرج", "fr": "Après le diplôme"}, "curr": {"en": "Study plan", "ar": "الخطة الدراسية", "fr": "Plan d’études"}, "currNote": {"en": "Course titles are shown in English as listed in the program brochure.", "ar": "أسماء المقررات معروضة بالإنجليزية كما وردت في كتيب البرنامج.", "fr": "Les intitulés des cours sont affichés en anglais, comme dans la brochure du programme."}, "admit": {"en": "Ready to apply?", "ar": "هل أنت مستعد للتقديم؟", "fr": "Prêt à candidater ?"}, "admitTxt": {"en": "Talk to the admissions team or register your interest.", "ar": "تواصل مع فريق القبول أو سجّل اهتمامك.", "fr": "Contactez l’équipe d’admission ou enregistrez votre intérêt."}, "register": {"en": "Register", "ar": "سجّل الآن", "fr": "S’inscrire"}, "other": {"en": "Explore other majors", "ar": "استكشف تخصصات أخرى", "fr": "Découvrir d’autres filières"}, "dur": {"en": "Duration", "ar": "المدة", "fr": "Durée"}, "ects": {"en": "European credits (ECTS)", "ar": "الوحدات الأوروبية (ECTS)", "fr": "Crédits européens (ECTS)"}, "partner": {"en": "Partner university", "ar": "الجامعة الشريكة", "fr": "Université partenaire"}, "faculty": {"en": "Faculty at UFE", "ar": "الكلية في UFE", "fr": "Faculté à l’UFE"}, "lang": {"en": "Language of study", "ar": "لغة الدراسة", "fr": "Langue d’enseignement"}, "degree": {"en": "Degree", "ar": "الدرجة", "fr": "Diplôme"}, "fee": {"en": "Annual tuition", "ar": "الرسوم السنوية", "fr": "Frais annuels"}, "intern": {"en": "Internship", "ar": "التدريب", "fr": "Stage"}, "langreq": {"en": "Language requirement", "ar": "متطلب اللغة", "fr": "Exigence linguistique"}, "fac0": {"en": "Social Sciences & Applied Languages", "ar": "العلوم الاجتماعية واللغات التطبيقية", "fr": "Sciences sociales et langues appliquées"}, "fac1": {"en": "Business & Information Systems", "ar": "الأعمال ونظم المعلومات", "fr": "Business et systèmes d’information"}, "fac2": {"en": "Engineering & Architecture", "ar": "الهندسة والعمارة", "fr": "Ingénierie et architecture"}, "brochure": {"en": "Download brochure", "ar": "تحميل الكتيب", "fr": "Télécharger la brochure"}, "prev": {"en": "Previous", "ar": "السابق", "fr": "Précédent"}, "next": {"en": "Next", "ar": "التالي", "fr": "Suivant"}, "yrs": {"en": "years", "ar": "سنوات", "fr": "ans"}}, ALL=[{"slug": "afl", "ic": "🗣️", "name": {"en": "Applied Foreign Languages", "ar": "اللغات الأجنبية التطبيقية", "fr": "Langues Étrangères Appliquées"}}, {"slug": "bida", "ic": "📈", "name": {"en": "Business Informatics and Data Analytics", "ar": "المعلوماتية الإدارية وتحليل البيانات", "fr": "Informatique de Gestion et Analyse de Données"}}, {"slug": "dm", "ic": "📱", "name": {"en": "Digital Marketing", "ar": "التسويق الرقمي", "fr": "Marketing Digital"}}, {"slug": "em", "ic": "💼", "name": {"en": "Economics and Management, Major Management", "ar": "الاقتصاد والإدارة – تخصص الإدارة", "fr": "Économie et Gestion, filière Gestion"}}, {"slug": "hm", "ic": "🏨", "name": {"en": "Hospitality Management", "ar": "إدارة الضيافة", "fr": "Gestion Hôtelière"}}, {"slug": "arch", "ic": "🏛️", "name": {"en": "Architectural Engineering", "ar": "الهندسة المعمارية", "fr": "Ingénierie Architecturale"}}, {"slug": "mme", "ic": "⚙️", "name": {"en": "Mechanical and Mechatronics Engineering", "ar": "الهندسة الميكانيكية والميكاترونيكس", "fr": "Génie Mécanique et Mécatronique"}}, {"slug": "urb", "ic": "🏙️", "name": {"en": "Urban Engineering", "ar": "الهندسة العمرانية", "fr": "Ingénierie Urbaine"}}, {"slug": "aids", "ic": "🧠", "name": {"en": "Artificial Intelligence and Data Science Engineering", "ar": "هندسة الذكاء الاصطناعي وعلوم البيانات", "fr": "Ingénierie IA et Science des Données"}}, {"slug": "cyb", "ic": "🔐", "name": {"en": "Cybersecurity and Communications Engineering", "ar": "هندسة الأمن السيبراني والاتصالات", "fr": "Ingénierie Cybersécurité et Communications"}}, {"slug": "esr", "ic": "🦾", "name": {"en": "Embedded Systems and Robotics Engineering", "ar": "هندسة النظم المدمجة والروبوتات", "fr": "Ingénierie Systèmes Embarqués et Robotique"}}], D={"slug": "afl", "ic": "🗣️", "f": 0, "name": {"en": "Applied Foreign Languages", "ar": "اللغات الأجنبية التطبيقية", "fr": "Langues Étrangères Appliquées"}, "tag": {"en": "Master languages for global careers.", "ar": "أتقن اللغات لمسارات مهنية عالمية.", "fr": "Maîtrisez les langues pour une carrière internationale."}, "overview": {"en": "A 3-year joint French-Egyptian bachelor's in partnership with Université Sorbonne Nouvelle. Students study in French, English and Arabic and apply them to international trade, business, journalism, marketing and specialized translation. Graduates receive a French national diploma recognized in Egypt by the Supreme Council of Universities and can continue to a master's in France, Europe, or at UFE.", "ar": "بكالوريوس فرنسي-مصري مشترك مدته 3 سنوات بالشراكة مع جامعة السوربون الجديدة. يدرس الطلاب بالفرنسية والإنجليزية والعربية ويطبقونها في التجارة الدولية والأعمال والصحافة والتسويق والترجمة المتخصصة. يحصل الخريجون على دبلوم وطني فرنسي معترف به في مصر من المجلس الأعلى للجامعات، ويمكنهم متابعة الماجستير في فرنسا أو أوروبا أو في UFE.", "fr": "Une licence franco-égyptienne de 3 ans en partenariat avec l’Université Sorbonne Nouvelle. Les études se font en français, anglais et arabe, appliquées au commerce international, aux affaires, au journalisme, au marketing et à la traduction spécialisée. Le diplôme national français est reconnu en Égypte par le Conseil suprême des universités ; poursuite possible en master en France, en Europe ou à l’UFE."}, "why": [{"en": "Students are enrolled at Université Sorbonne Nouvelle from the first year.", "ar": "يُسجَّل الطلاب في جامعة السوربون الجديدة منذ السنة الأولى.", "fr": "Les étudiants sont inscrits à l’Université Sorbonne Nouvelle dès la première année."}, {"en": "Strong links with multinational companies and international organizations (e.g. UN, WHO, FAO).", "ar": "روابط قوية مع الشركات متعددة الجنسيات والمنظمات الدولية (مثل الأمم المتحدة ومنظمة الصحة العالمية والفاو).", "fr": "Liens étroits avec des multinationales et des organisations internationales (ONU, OMS, FAO…)."}, {"en": "Egyptian and foreign faculty plus visiting professors from Sorbonne Nouvelle, Franche-Comté, Paris Cité and Nantes.", "ar": "أساتذة مصريون وأجانب وأساتذة زائرون من السوربون الجديدة وفرانش-كونتيه وباريس سيتي ونانت.", "fr": "Enseignants égyptiens et étrangers et professeurs invités de Sorbonne Nouvelle, Franche-Comté, Paris Cité et Nantes."}, {"en": "Teaching builds autonomy, project management, teamwork, critical thinking and problem-solving.", "ar": "يعزز التدريس الاستقلالية وإدارة المشاريع والعمل الجماعي والتفكير النقدي وحل المشكلات.", "fr": "L’enseignement développe autonomie, gestion de projet, travail d’équipe, esprit critique et résolution de problèmes."}, {"en": "Open to French, English and Arabic speakers, with optional language reinforcement and a preparatory year.", "ar": "مفتوح لمتحدثي الفرنسية والإنجليزية والعربية مع دورات تقوية لغوية اختيارية وسنة تحضيرية.", "fr": "Ouvert aux francophones, anglophones et arabophones, avec renforcement linguistique optionnel et année préparatoire."}], "careers": [{"en": "Product manager", "ar": "مدير منتج", "fr": "Chef de produit"}, {"en": "Human resources manager", "ar": "مدير موارد بشرية", "fr": "Responsable RH"}, {"en": "Brand manager", "ar": "مدير علامة تجارية", "fr": "Responsable de marque"}, {"en": "Journalist", "ar": "صحفي", "fr": "Journaliste"}, {"en": "International translator (UN, NGOs)", "ar": "مترجم دولي (الأمم المتحدة والمنظمات)", "fr": "Traducteur international (ONU, ONG)"}, {"en": "Marketing manager", "ar": "مدير تسويق", "fr": "Responsable marketing"}], "pathways": {"en": "Master's in France or Europe; at UFE: Master Languages, E-commerce and Communication, Master Multilingual Digital Marketing, or Master of International Relations.", "ar": "ماجستير في فرنسا أو أوروبا؛ وفي UFE: ماجستير اللغات والتجارة الإلكترونية والتواصل، أو التسويق الرقمي متعدد اللغات، أو العلاقات الدولية.", "fr": "Master en France ou en Europe ; à l’UFE : Master Langues, E-commerce et Communication, Marketing digital multilingue ou Relations internationales."}, "brochure": "https://ufe.edu.eg/wp-content/uploads/2025/09/APPLIED-LANGUAGES.pdf", "facts": [["dur", {"en": "3 years", "ar": "3 سنوات", "fr": "3 ans"}], ["ects", "180"], ["partner", {"en": "Université Sorbonne Nouvelle", "ar": "جامعة السوربون الجديدة", "fr": "Université Sorbonne Nouvelle"}], ["faculty", {"en": "Applied Foreign Languages and Humanities", "ar": "اللغات الأجنبية التطبيقية والعلوم الإنسانية", "fr": "Langues Étrangères Appliquées et Humanités"}], ["lang", {"en": "French, English, Arabic", "ar": "الفرنسية والإنجليزية والعربية", "fr": "Français, anglais, arabe"}], ["degree", {"en": "French national diploma (Sorbonne Nouvelle)", "ar": "دبلوم وطني فرنسي (السوربون الجديدة)", "fr": "Diplôme national français (Sorbonne Nouvelle)"}], ["fee", {"en": "€3,575 / year", "ar": "3,575 يورو / سنة", "fr": "3 575 € / an"}]], "curr": [["Semester 1", ["Communication skills French", "French Grammar", "Communication skills English", "English Grammar", "Cultural identities of French-speaking countries", "Cultural identities of English-speaking countries", "Introduction to Economics 1", "General Culture", "Methodology of Academic Work", "LANSAD – Arabic Language"]], ["Semester 2", ["French Grammar & Communication skills French", "English Grammar & Communication skills English", "Cultural identities (French- and English-speaking countries)", "Introduction to Economics 2", "Linguistics Syntax / Arabic", "Introduction to Law", "Digital Culture", "LANSAD or Professional UE"]], ["Semester 3", ["Applied Language French", "French Translation Practice", "Applied Language English", "English Translation Practice", "Institutions and political life of French- and English-speaking countries", "Monetary and Financial Economics 1", "Linguistic Enunciation", "Introduction to Contract Law", "LANSAD – Arabic Language", "Digital Culture"]], ["Semester 4", ["Applied Language French & English", "French / English Language and Cultural Mediation", "Institutions and political life (continued)", "Monetary and Financial Economics 2", "Rhetoric and Argumentation", "Introduction to Labor Law", "Procedures, professions, and skills (DMC)", "LANSAD – Arabic Language"]], ["Year 3 · Major in Business and International Commerce", ["Language of specialty French / English", "Applied Translation French / English", "Civilization of French- and English-speaking countries", "International Trade Law", "European Economics 1 & 2", "Corporate Communication", "Corporate Economics", "Economy, Society & Culture of French- and English-speaking countries", "Written and Professional Communication", "Economics Management", "Internship & internship report"]], ["Year 3 · Major in Specialized Translation", ["Specialized Translation French / English", "French and English Terminology & Lexicology", "Linguistics, Lexical Morphology", "Linguistic Semantics", "Language of specialty French / English", "Applied Translation French / English", "Civilization of French- and English-speaking countries", "International Trade Law", "LANSAD – Arabic Language", "Internship & internship report"]]]};
+const FAC=['fac0','fac1','fac2'];
+let lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('ufeLang')||'en';
+if(!['en','ar','fr'].includes(lang))lang='en';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function r(v){return typeof v==='string'?v:v[lang]}
+const IX=ALL.findIndex(a=>a.slug===D.slug),P=ALL[(IX+ALL.length-1)%ALL.length],N=ALL[(IX+1)%ALL.length];
+function render(){
+ try{localStorage.setItem('ufeLang',lang)}catch(e){}
+ document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');
+ document.documentElement.dataset.f=D.f;
+ const u=k=>UI[k][lang];
+ document.title=r(D.name)+' | UFE Pathfinder';
+ document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ $('#back').innerHTML='<span class="ar">←</span> '+u('back');$('#back').href='../index.html?lang='+lang;
+ $('#foot').innerHTML=uf2Footer(lang,'../','../../');
+ $('#fab').innerHTML=`<a href="../index.html?lang=${lang}">←</a><a class="b" href="${D.brochure}" target="_blank" rel="noopener noreferrer">⬇ ${u('brochure')}</a><a class="p" href="https://ufe.edu.eg/application-redirection/" target="_blank" rel="noopener noreferrer">${u('register')}</a>`;
+ const f=Object.fromEntries(D.facts.map(x=>[x[0],x[1]]));
+ const chips=[];
+ if(f.dur)chips.push(['⏱',r(f.dur)]);
+ chips.push(['🎓',f.ects+' ECTS']);
+ if(f.partner)chips.push(['🤝',r(f.partner)]);
+ if(f.lang)chips.push(['🌐',r(f.lang)]);
+ $('#hero').innerHTML=`<span class="fac">${u(FAC[D.f])}</span>
+ <div class="hero-row"><div class="hic">${D.ic}</div><div><h1>${esc(r(D.name))}</h1><p class="tag">${esc(r(D.tag))}</p></div></div>
+ <div class="chips">${chips.map(c=>`<span class="chip">${c[0]} <b>${esc(c[1])}</b></span>`).join('')}</div>`;
+ $('#main').innerHTML=`
+ <section><h2>${u('overview')}</h2><div class="panel"><p>${esc(r(D.overview))}</p></div></section>
+ <section><h2>${u('facts')}</h2><div class="grid">${D.facts.map(x=>`<div class="fact"><small>${u(x[0])}</small><div>${esc(r(x[1]))}</div></div>`).join('')}</div></section>
+ <section><h2>${u('why')}</h2><ul class="why">${D.why.map(w=>`<li>${esc(r(w))}</li>`).join('')}</ul></section>
+ <section><h2>${u('careers')}</h2><div class="tags">${D.careers.map(c=>`<span>${esc(r(c))}</span>`).join('')}</div>
+  <div class="after"><b>${u('path')}:</b> ${esc(r(D.pathways))}</div></section>
+ <section><h2>${u('curr')}</h2><p class="note">${u('currNote')}</p>${D.curr.map((c,i)=>`<details ${i===0?'open':''}><summary>${esc(c[0])}</summary><ul>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</section>
+ <section><div class="cta"><div><h3>${u('admit')}</h3><p>${u('admitTxt')}</p></div>
+  <div class="ct"><a class="btn" href="https://ufe.edu.eg/application-redirection/" target="_blank" rel="noopener noreferrer">${u('register')}</a><a class="btn ghost" href="${D.brochure}" target="_blank" rel="noopener noreferrer" download>⬇ ${u('brochure')}</a><a class="btn ghost" href="mailto:admission@ufe.edu.eg">admission@ufe.edu.eg</a><a class="btn ghost" href="tel:17054">17054</a></div></div></section>
+ <section><div class="pn"><a href="${P.slug}.html?lang=${lang}"><small>← ${u('prev')}</small>${P.ic} ${esc(r(P.name))}</a><a class="nx" href="${N.slug}.html?lang=${lang}"><small>${u('next')} →</small>${N.ic} ${esc(r(N.name))}</a></div></section>
+ <section><h2>${u('other')}</h2><div class="others">${ALL.filter(a=>a.slug!==D.slug).map(a=>`<a href="${a.slug}.html?lang=${lang}"><span>${a.ic}</span>${esc(r(a.name))}</a>`).join('')}</div></section>`;
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render();history.replaceState(null,'','?lang='+lang)});
+render();
+</script>
+</body>
+</html>
